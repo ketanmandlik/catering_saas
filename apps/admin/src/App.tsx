@@ -2,7 +2,7 @@ import { colors } from '@caterly/ui-tokens';
 
 export function App() {
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: colors.backgroundAlt }}>
       <header
         style={{
           backgroundColor: colors.surface,
@@ -23,7 +23,7 @@ export function App() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#fff',
+              color: colors.textInverse,
               fontWeight: 'bold',
             }}
           >
@@ -36,7 +36,7 @@ export function App() {
         <span
           style={{
             backgroundColor: colors.primaryLight,
-            color: colors.primaryDark,
+            color: colors.primary,
             padding: '4px 12px',
             borderRadius: '9999px',
             fontSize: '12px',
@@ -51,10 +51,10 @@ export function App() {
         <div
           style={{
             backgroundColor: colors.surface,
-            borderRadius: '12px',
+            borderRadius: '14px',
             border: `1px solid ${colors.border}`,
             padding: '24px',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.05)',
+            boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
           }}
         >
           <h2 style={{ marginTop: 0, color: colors.textPrimary }}>Platform Overview</h2>
@@ -67,4 +67,3 @@ export function App() {
     </div>
   );
 }
-

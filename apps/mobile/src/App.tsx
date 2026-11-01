@@ -13,7 +13,7 @@ export default function App(): React.JSX.Element {
         <Text style={styles.title}>Caterly</Text>
         <Text style={styles.tagline}>Your Catering Business, Simplified.</Text>
         <View style={styles.chip}>
-          <Text style={styles.chipText}>Bare React Native CLI</Text>
+          <Text style={styles.chipText}>Crisp Burgundy & Pure White</Text>
         </View>
       </View>
     </SafeAreaView>
@@ -23,7 +23,7 @@ export default function App(): React.JSX.Element {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: colors.backgroundAlt,
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.base,
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     padding: spacing['2xl'],
-    borderRadius: radii.xl,
+    borderRadius: radii.card,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
   logoBadge: {
     width: 64,
     height: 64,
-    borderRadius: radii.lg,
+    borderRadius: radii.button,
     backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
@@ -71,9 +71,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   chipText: {
-    color: colors.primaryDark,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '600',
   },
 });
-

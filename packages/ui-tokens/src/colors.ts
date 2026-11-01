@@ -1,40 +1,41 @@
 /**
  * Caterly Design System — Color Tokens
- * Approved palette from Master Development Plan
+ * Official Palette: CRISP BURGUNDY & PURE WHITE
  */
 export const colors = {
-  // Brand Primary & Dark
-  primary: '#0F766E', // Deep Teal
-  primaryDark: '#115E59', // Dark Teal
-  primaryLight: '#CCFBF1', // Teal Tint
+  // Brand Palette
+  primary: '#452829', // Primary Burgundy
+  primaryHover: '#382124', // Primary Hover
+  mutedWine: '#80565B', // Muted Wine
+  primaryLight: '#F7EDEE', // Subtle Burgundy Tint (for active chips/badges)
+  primarySubtle: '#FAF2F3',
 
-  // Accent
-  accent: '#F59E0B', // Warm Amber
-  accentLight: '#FEF3C7',
+  // Backgrounds & Surfaces
+  background: '#FFFFFF', // Main Background (Pure White)
+  backgroundAlt: '#F8F9FA', // Alternate Background (Light Gray)
+  surface: '#FFFFFF', // Card & Container Surface
+  surfaceSubtle: '#F1F3F5', // Subtle Surface (Input backgrounds, table headers)
+  darkSidebar: '#29292B', // Dark Charcoal Sidebar (Super Admin)
 
-  // Neutrals & Surfaces
-  background: '#F8FAFC', // Slate 50
-  surface: '#FFFFFF', // Clean White
-  surfaceSubtle: '#F1F5F9', // Slate 100
-  border: '#E2E8F0', // Slate 200
-  borderStrong: '#CBD5E1', // Slate 300
+  // Borders & Dividers
+  border: '#E5E7EB', // Subtle Border
+  borderStrong: '#D1D5DB', // Active / Focused Border
 
-  // Text Hierarchy
-  textPrimary: '#0F172A', // Slate 900
-  textSecondary: '#475569', // Slate 600
-  textTertiary: '#94A3B8', // Slate 400
-  textInverse: '#FFFFFF',
+  // Typography Hierarchy
+  textPrimary: '#202124', // Primary Text (Near Black)
+  textSecondary: '#57595B', // Secondary Text (Muted Gray)
+  textTertiary: '#80868B', // Placeholder / Tertiary Text
+  textInverse: '#FFFFFF', // White text on dark/burgundy backgrounds
 
-  // Status & Feedback
-  success: '#15803D', // Emerald 700
+  // Semantic Status (Functional only — No brand green)
+  success: '#15803D',
   successLight: '#DCFCE7',
-  warning: '#D97706', // Amber 600
+  warning: '#D97706',
   warningLight: '#FEF3C7',
-  error: '#B91C1C', // Rose/Red 700
+  error: '#B91C1C',
   errorLight: '#FEE2E2',
-  info: '#1D4ED8', // Blue 700
+  info: '#1D4ED8',
   infoLight: '#DBEAFE',
 } as const;
 
 export type ColorToken = keyof typeof colors;
-

@@ -35,7 +35,7 @@ Overall state: VERIFIED COMPLETE
 - **Monorepo Architecture:** Configured root `package.json`, `pnpm-workspace.yaml`, and `turbo.json` with pipeline definitions.
 - **Shared Packages:**
   - `packages/config`: Shared TypeScript base, Node, and React configurations.
-  - `packages/ui-tokens`: Caterly color palette (`#0F766E` deep teal, `#115E59`, `#F59E0B`), 8-pt spacing, Devanagari line heights.
+  - `packages/ui-tokens`: Canonical Caterly design tokens — Crisp Burgundy (`#452829`), Pure White (`#FFFFFF`), Dark Sidebar (`#29292B`), 8-pt spacing, 12–14px card radii, and Devanagari line-heights.
   - `packages/contracts`: Zod schemas (Phone E.164, OTP, Registration, Inquiries, Quotes), domain enums, error directory.
 - **Applications:**
   - `apps/api`: NestJS application with global prefix `api/v1`, CORS, and `/health` controller.
@@ -70,6 +70,7 @@ Overall state: VERIFIED COMPLETE
 - `packages/config/*` — Base, Node, and React tsconfig files, Prettier config.
 - `packages/ui-tokens/*` — Caterly design tokens (colors, spacing, typography).
 - `packages/contracts/*` — Shared domain enums, error directory, and Zod schemas.
+- `docs/DESIGN-SYSTEM.md` — Canonical design system specification (Crisp Burgundy & Pure White).
 - `apps/api/*` — NestJS core API skeleton with health endpoint.
 - `apps/admin/*` — React + Vite super-admin application.
 - `apps/portal/*` — Next.js App Router public booking portal.
@@ -80,8 +81,9 @@ Overall state: VERIFIED COMPLETE
 - Bare React Native Community CLI strictly enforced for `apps/mobile`. Native directories `android/` and `ios/` confirmed.
 - Turborepo configured with `globalPassThroughEnv: ["XDG_CONFIG_HOME"]` for seamless sandboxed execution.
 - Caterly branding applied consistently across application headers and native app display metadata.
+- **ADR-011 (Approved):** Official Design System is **Crisp Burgundy & Pure White** (`#452829`, `#FFFFFF`, `#29292B` dark sidebar). White-first mobile and customer portal layouts; Inter for Latin, Noto Sans Devanagari for Marathi/Hindi with 1.6 line-height multiplier. Zero brand green.
 
 ## Resume here next session
-1. First action: Await product owner review and approval of Phase 1, then prepare pre-flight for **Phase 2 — Database, tenants, authentication and authorization**.
+1. First action: Await product owner review and approval, then prepare pre-flight for **Phase 2 — Database, tenants, authentication and authorization**.
 2. Relevant files: `apps/api/*`, `packages/contracts/*`, `docs/DB-SCHEMA.md`, `docs/API-CONTRACTS.md`.
 3. Verification command: `pnpm typecheck && pnpm build`.

@@ -10,11 +10,11 @@ export default function CatererProfilePage({ params }: CatererProfilePageProps) 
   const { slug } = params;
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px' }}>
+    <div style={{ maxWidth: '800px', margin: '0 auto', padding: '24px', backgroundColor: colors.background }}>
       <header
         style={{
           backgroundColor: colors.surface,
-          borderRadius: '16px',
+          borderRadius: '14px',
           border: `1px solid ${colors.border}`,
           padding: '32px',
           marginBottom: '24px',
@@ -22,8 +22,8 @@ export default function CatererProfilePage({ params }: CatererProfilePageProps) 
       >
         <span
           style={{
-            backgroundColor: colors.accentLight,
-            color: colors.accent,
+            backgroundColor: colors.primaryLight,
+            color: colors.primary,
             padding: '4px 12px',
             borderRadius: '9999px',
             fontSize: '12px',
@@ -43,4 +43,3 @@ export default function CatererProfilePage({ params }: CatererProfilePageProps) 
     </div>
   );
 }
-

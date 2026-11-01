@@ -21,9 +21,11 @@ export const radii = {
   none: 0,
   sm: 6,
   md: 8,
+  button: 12, // 10–12px button radius
+  card: 14, // 12–14px card radius
   lg: 12,
-  xl: 16,
-  '2xl': 24,
+  xl: 14,
+  '2xl': 20,
   full: 9999,
 } as const;
 
@@ -32,4 +34,3 @@ export const touchTargets = {
   comfortable: 48,
   spacious: 56,
 } as const;
-

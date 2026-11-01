@@ -1,7 +1,12 @@
 /**
  * Caterly Design System — Typography Tokens
- * Designed with adequate line-height for Latin and Devanagari scripts
+ * Designed for Inter (Latin) and Noto Sans Devanagari (Marathi/Hindi)
  */
+export const fontFamilies = {
+  latin: 'Inter, system-ui, -apple-system, sans-serif',
+  devanagari: 'Noto Sans Devanagari, system-ui, sans-serif',
+} as const;
+
 export const fontSizes = {
   xs: 12,
   sm: 14,
@@ -29,4 +34,3 @@ export const lineHeights = {
   // Generous line height multiplier specifically for Devanagari vowel diacritics (matras)
   devanagari: 1.6,
 } as const;
-

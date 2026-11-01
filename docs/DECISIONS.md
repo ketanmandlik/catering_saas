@@ -165,3 +165,24 @@ Build `apps/portal` using **Next.js App Router** with Incremental Static Regener
 - **Positive:** Fast page loads, SEO discovery for caterers, rich WhatsApp previews.
 - **Negative:** Requires running a Next.js web application host alongside the NestJS API.
 
+---
+
+## ADR-011: Official Design System — Crisp Burgundy & Pure White
+
+### Context
+Caterly required an authoritative, unified visual identity across its mobile app, public booking website, and super admin panel. Earlier proposals suggested generic deep teal tones; however, culinary SaaS platforms benefit from a distinguished, appetite-stimulating, premium visual character that remains clean and legible during high-stress operations.
+
+### Decision
+Adopt **CRISP BURGUNDY & PURE WHITE** as the canonical design theme:
+1. **Palette Standard:** Primary Burgundy (`#452829`), Primary Hover (`#382124`), Muted Wine (`#80565B`), Pure White (`#FFFFFF`), Alternate Gray (`#F8F9FA`), Subtle Surface (`#F1F3F5`), Primary Text (`#202124`), Secondary Text (`#57595B`), Border (`#E5E7EB`), Dark Sidebar (`#29292B`).
+2. **Surface Hierarchy:**
+   - **Mobile App:** White-first layout with minimal burgundy accents, compact cards, outline icons, and comfortable touch targets (48px).
+   - **Customer Portal:** Pure white backgrounds, prominent inquiry CTAs, beautiful food photography, and responsive layouts.
+   - **Super Admin:** Dark charcoal sidebar (`#29292B`), pure white cards and tables, compact layouts.
+3. **No Green Brand Colors:** Green is reserved strictly for functional, semantic status indicators (`#15803D`).
+4. **Typography & Spatial Standards:** Inter for Latin text; Noto Sans Devanagari for Marathi and Hindi (with 1.6 line height multiplier). Card radius: 12–14px; Button radius: 10–12px; subtle borders (`#E5E7EB`) instead of heavy drop shadows.
+
+### Consequences
+- **Positive:** Distinctive brand identity, exceptional legibility, high contrast (15.6:1), seamless trilingual rendering, and strict consistency across all web and mobile platforms.
+- **Negative:** Requires strict discipline across developers to avoid introducing arbitrary colors or gradients outside the design system tokens.
+

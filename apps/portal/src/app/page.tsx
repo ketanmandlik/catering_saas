@@ -11,6 +11,7 @@ export default function HomePage() {
         minHeight: '100vh',
         padding: '24px',
         textAlign: 'center',
+        backgroundColor: colors.background,
       }}
     >
       <div
@@ -18,11 +19,11 @@ export default function HomePage() {
           width: '56px',
           height: '56px',
           backgroundColor: colors.primary,
-          borderRadius: '16px',
+          borderRadius: '12px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#fff',
+          color: colors.textInverse,
           fontSize: '28px',
           fontWeight: 'bold',
           marginBottom: '16px',
@@ -40,4 +41,3 @@ export default function HomePage() {
     </main>
   );
 }
-

@@ -137,17 +137,35 @@ You are the lead engineer on an existing multi-tenant Catering SaaS monorepo. Fi
 
 ## 4. Product design direction
 
-**Design goal:** Attractive but restrained, highly legible, easy for busy catering owners to use one-handed on a phone. Avoid flashy gradients, cramped cards, tiny fonts, unnecessary animations, and complex multi-step forms.
+**Design theme:** **CRISP BURGUNDY & PURE WHITE**  
+Attractive, modern, highly legible, restrained, and optimized for busy catering operators. Avoid flashy gradients, cramped cards, tiny fonts, unnecessary animations, and complex multi-step forms. No green brand colors (semantic status colors may be used where appropriate).
 
-**Suggested visual system (can be adjusted in a dedicated design pass):**
-- Background `#F8FAFC`; surface `#FFFFFF`; text `#0F172A`; secondary text `#475569`.
-- Primary `#0F766E` (deep teal), primary-dark `#115E59`, accent `#F59E0B` (warm amber), border `#E2E8F0`, error `#B91C1C`.
-- Rounded cards 12–16 px, 8-point spacing, comfortable tap targets (at least ~44–48 dp), accessible contrast.
-- Mobile navigation: Home, Events, Inquiries, Customers, More; prominent floating `+` for new inquiry/booking.
-- Mobile home: today’s events, pending follow-ups, outstanding balances, quick actions; not a dense enterprise dashboard.
-- Portal: mobile-first hero with caterer name/logo, strong `Request Quote` CTA, menu cards, photo gallery, services, WhatsApp CTA, accessible short inquiry form.
-- Admin: clean sidebar, data tables with search/filter, readable subscription and tenant management screens.
-- Support English, Marathi, and Hindi in the Caterer Mobile App from the MVP; follow the mandatory localization requirements in Section 14. Format money in INR, dates and time in Indian locale by default but store timestamps in UTC.
+**Official color palette:**
+- Primary Burgundy: `#452829`
+- Primary Hover: `#382124`
+- Muted Wine: `#80565B`
+- Main Background: `#FFFFFF`
+- Alternate Background: `#F8F9FA`
+- Subtle Surface: `#F1F3F5`
+- Primary Text: `#202124`
+- Secondary Text: `#57595B`
+- Border: `#E5E7EB`
+- Dark Sidebar: `#29292B`
+
+**Design priorities by surface:**
+- **Caterly Mobile:** Highest priority for UI quality. Extremely crisp, attractive, modern, native-feeling interface. White-first design with minimal burgundy accents. Compact dashboard cards, clear navigation, consistent typography, spacing, and outline icons. Trilingual support (English, Marathi, Hindi).
+- **Caterly Customer Website (Portal):** Highest priority for UI quality. Crisp, premium, mobile-first booking experience with pure white backgrounds, beautiful food imagery, responsive layouts, and prominent inquiry CTAs.
+- **Caterly Super Admin:** Professional, clean, desktop-first dashboard with dark charcoal sidebar (`#29292B`), pure white cards, tables, and content surfaces with compact layouts.
+
+**Shared design standards:**
+- Typography: Inter for English/Latin text; Noto Sans Devanagari for Marathi and Hindi.
+- 8px spacing system with smaller increments (2px, 4px) where appropriate.
+- Card radius: 12–14px; Button radius: 10–12px.
+- Subtle borders (`#E5E7EB`) instead of heavy drop shadows.
+- Consistent outline icon style.
+- Accessible contrast and comfortable touch targets (at least 44–48px).
+- Robust states: loading skeletons, clean empty states, clear error messages, and disabled states.
+- Money formatted in INR (`₹`), dates/times formatted in Indian locale by default, timestamps stored in UTC.
 
 **UX principle:** One-tap means *one tap to start a task or execute a safe action*—not skipping review for price changes, customer messaging, or payments. Require confirmation for consequential actions.
 
