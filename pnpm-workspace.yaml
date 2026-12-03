@@ -9,3 +9,11 @@ onlyBuiltDependencies:
 allowBuilds:
   '@nestjs/core': true
   esbuild: true
+
+overrides:
+  '@nestjs/platform-express>multer': '2.5.0'
+  'body-parser@^1.20.0': '1.20.9'
+  'cross-spawn@^7.0.0': '7.1.0'
+  'next>postcss': '^8.5.18'
+  'ws@^6.2.0': '^6.2.7'
+  'ws@^7.5.0': '^7.5.14'

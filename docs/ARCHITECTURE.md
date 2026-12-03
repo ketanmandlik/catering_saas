@@ -161,7 +161,7 @@ stateDiagram-v2
     NEW_INQUIRY --> CONFIRMED: Direct manual booking confirmation
     
     CONFIRMED --> IN_PROGRESS: Event day arrives & operations begin
-    IN_PROGRESS --> COMPLETED: Event finished & full payment settled
+    IN_PROGRESS --> COMPLETED: Event finished
     
     NEW_INQUIRY --> CANCELLED: Lead lost / Rejected
     QUOTATION_SENT --> CANCELLED: Client declined
@@ -172,6 +172,8 @@ stateDiagram-v2
     COMPLETED --> [*]
     CANCELLED --> [*]
 ```
+
+Event completion and settlement are independent. The payment ledger continues to show the outstanding balance after completion and accepts a later settlement.
 
 ### State Machine Rules
 - **Public Inquiries Never Auto-Confirm:** Submissions via `Caterly Booking` always enter as `NEW_INQUIRY`. Caterers retain absolute control over booking approval.

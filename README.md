@@ -31,12 +31,11 @@ catering-saas/
 Ensure the following tools are installed on your macOS system:
 
 1. **Node.js & Package Manager:**
-   - Node.js `v20+` or `v22+` (LTS recommended)
-   - pnpm `v9+` or `v11+` (`corepack enable && corepack prepare pnpm@latest --activate`)
+   - Node.js 24 and pnpm 11.22.0 (`npm install --global pnpm@11.22.0`)
 2. **PostgreSQL:**
    - PostgreSQL 15+ running locally or in Docker
 3. **Mobile Native Prerequisites (Bare React Native Community CLI):**
-   - **iOS:** macOS with Xcode 15+, Command Line Tools, and CocoaPods (`sudo gem install cocoapods`)
+   - **iOS:** macOS with Xcode, an installed iOS simulator, and CocoaPods. The app's minimum iOS version is 15.
    - **Android:** Android Studio, Android SDK (API 34), Build Tools `34.0.0`, JDK 17 (`JAVA_HOME` configured)
    - *Note:* Do **NOT** use Expo Go or create-expo-app. The mobile app strictly uses bare React Native CLI.
 
@@ -54,7 +53,10 @@ cd caterly
 cp .env.example .env
 
 # Install monorepo workspace dependencies
-pnpm install
+pnpm install --frozen-lockfile
+
+# Create caterly_dev in your PostgreSQL server and set DATABASE_* in .env
+pnpm --filter @caterly/api migration:run
 ```
 
 ---
@@ -86,6 +88,10 @@ cd ../../..
 pnpm --filter @caterly/mobile ios
 ```
 
+The local development OTP comes from `OTP_DEV_CODE` in the root `.env`. The Android emulator uses `10.0.2.2` and the iOS simulator uses `localhost` by default. Export `MOBILE_API_URL` in the terminal that starts Metro or builds the release bundle to use another API. Release bundles require an HTTPS API URL.
+
+Create the first platform administrator with `pnpm --filter @caterly/api admin:create` after injecting the `CATERLY_ADMIN_*` values from a secret store or local ignored `.env`. Remove the bootstrap password from the shell and environment file after provisioning.
+
 ---
 
 ## 5. Quality, Linting & Typechecking
@@ -105,6 +111,8 @@ pnpm test
 # Build all applications and packages
 pnpm build
 ```
+
+Set `TEST_DATABASE_URL` to a dedicated PostgreSQL test database when running `pnpm test`. CI provisions its own database. The integration suite migrates that database and runs the full inquiry-to-settlement, role, tenant isolation, and trial/admin workflows. See the [pilot runbook](docs/PILOT-RUNBOOK.md) for staging and device checks.
 
 ---
 

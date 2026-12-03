@@ -125,7 +125,7 @@ Caterly adheres to a zero-compromise quality strategy across multi-tenancy secur
 7. On event day, caterer checks off tasks, marks event completed, and records final balance settlement.
 
 ### Journey 2: Trial Expiry & Administrative Override
-1. Caterer registers business and operates on 30-day Professional trial.
+1. Caterer registers a business and uses the calendar-month Professional trial calculated in Asia/Kolkata.
 2. Trial period ends; API blocks new inquiry creation with `ENTITLEMENT_EXPIRED`.
 3. Caterer contacts platform support.
 4. Super Admin in `Caterly Admin` applies `FORCE_ENABLE` override with reason "Pilot Extension".

@@ -8,8 +8,8 @@ export const PhoneSchema = z
   .string()
   .trim()
   .transform((val) => {
-    // Strip whitespace, hyphens, and dots
-    const cleaned = val.replace(/[\s\-\.\(\)]/g, '');
+    // Strip formatting characters before normalizing the phone.
+    const cleaned = val.replace(/[\s.()-]/g, '');
     if (cleaned.startsWith('+')) {
       return cleaned;
     }
@@ -35,10 +35,10 @@ export const OtpVerifySchema = z.object({
 });
 
 export const TenantRegistrationSchema = z.object({
-  businessName: z.string().min(2).max(150),
-  ownerFullName: z.string().min(2).max(120),
-  city: z.string().min(2).max(100),
-  state: z.string().default('Maharashtra'),
+  businessName: z.string().trim().min(2).max(150),
+  ownerFullName: z.string().trim().min(2).max(120),
+  city: z.string().trim().min(2).max(100),
+  state: z.string().trim().min(2).max(100).default('Maharashtra'),
   contactPhone: PhoneSchema,
 });
 

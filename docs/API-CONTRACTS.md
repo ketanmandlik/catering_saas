@@ -1,5 +1,14 @@
 # Caterly — API Contracts & Interface Blueprint
 
+## Pilot implementation notes
+
+- The API uses `/api/v1`. A development OpenAPI document is served at `/api/docs`.
+- `POST /auth/tenant` checks an active membership and returns a new scoped access token. The session’s previous tenant token is rejected after selection.
+- Business registration, inquiry creation, conversion, public inquiry submission, and payment creation require an `Idempotency-Key` UUID. The registration response includes the new access token and Professional trial. Invitation acceptance also returns the newly scoped access token.
+- The operational API expresses amounts as integer paise. Quote snapshots and payment entries are immutable. To correct a payment, post an adjustment or refund. Completing an event preserves its ledger and outstanding balance.
+- `GET /business/qr` returns the published booking URL and a PNG data URL. `GET /quotations/:id/pdf?format=base64` returns an authenticated PDF data URL for native sharing. The PDF endpoint without this option returns a PDF binary.
+- `GET /admin/tenants/:tenantId/subscription-audit` returns the actor, reason, and before/after states. Platform admin authentication is separate from phone OTP authentication.
+
 **Specification Standard:** RESTful JSON over HTTPS  
 **Validation Standard:** Shared Zod schemas (`packages/contracts`)  
 **Authentication Standard:** HTTP Authorization Header `Bearer <JWT>`  

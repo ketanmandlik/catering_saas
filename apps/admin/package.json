@@ -2,14 +2,12 @@
   "name": "@caterly/admin",
   "version": "0.1.0",
   "private": true,
-  "description": "Caterly Admin — SaaS Super Admin Web Panel",
+  "description": "Caterly Admin \u2014 SaaS Super Admin Web Panel",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "lint": "echo \"admin: lint pass\"",
-    "test": "echo \"admin: test pass\""
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@caterly/contracts": "workspace:*",
@@ -26,4 +24,3 @@
     "vite": "^5.2.11"
   }
 }
-

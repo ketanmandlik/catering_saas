@@ -1,5 +1,5 @@
 {
-  "extends": "@caterly/config/tsconfig.base.json",
+  "extends": "@caterly/config/tsconfig.node.json",
   "compilerOptions": {
     "rootDir": "./src",
     "outDir": "./dist",
