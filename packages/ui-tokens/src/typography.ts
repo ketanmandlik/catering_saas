@@ -4,6 +4,7 @@
  */
 export const fontFamilies = {
   latin: 'Inter, system-ui, -apple-system, sans-serif',
+  editorial: 'Baskervville, Baskerville, Georgia, serif',
   devanagari: 'Noto Sans Devanagari, system-ui, sans-serif',
 } as const;
 
@@ -33,4 +34,12 @@ export const lineHeights = {
   loose: 2,
   // Generous line height multiplier specifically for Devanagari vowel diacritics (matras)
   devanagari: 1.6,
+} as const;
+
+export const nativeType = {
+  title: { fontSize: 24, lineHeight: 32 },
+  section: { fontSize: 20, lineHeight: 28 },
+  body: { fontSize: 16, lineHeight: 24 },
+  caption: { fontSize: 13, lineHeight: 20 },
+  action: { fontSize: 15, lineHeight: 22 },
 } as const;

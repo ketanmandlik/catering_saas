@@ -31,6 +31,8 @@ export function App() {
   const [session, setSession] = useState<Login | null>(null);
   const [view, setView] = useState<View>('overview');
   const [selected, setSelected] = useState<Tenant | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [compactOpen, setCompactOpen] = useState(false);
   const request = useCallback<Request>(
     async (path, method, body) => {
       try {
@@ -56,7 +58,8 @@ export function App() {
   }
 
   return (
-    <div className="admin-shell">
+    <div className="admin-shell" data-collapsed={collapsed} data-compact-open={compactOpen}>
+      <a className="skip-link" href="#admin-content">Skip to content</a>
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">
@@ -64,39 +67,66 @@ export function App() {
           </span>
           <div className="brand-text">
             <strong>Caterly Admin</strong>
-            <small>Platform Control</small>
           </div>
         </div>
 
-        <nav aria-label="Admin navigation">
+        <button
+          className="compact-toggle"
+          type="button"
+          aria-expanded={compactOpen}
+          aria-controls="admin-navigation admin-account"
+          onClick={() => setCompactOpen((value) => !value)}
+        >
+          {compactOpen ? 'Close menu' : 'Menu'}
+        </button>
+        <button
+          className="rail-toggle"
+          type="button"
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-expanded={!collapsed}
+          aria-controls="admin-navigation admin-account"
+          onClick={() => setCollapsed((value) => !value)}
+        >
+          <span aria-hidden="true">{collapsed ? '›' : '‹'}</span>
+        </button>
+        <nav id="admin-navigation" aria-label="Admin navigation">
           <button
+            aria-label="Overview"
+            title="Overview"
             aria-current={view === 'overview' ? 'page' : undefined}
             onClick={() => {
               setView('overview');
               setSelected(null);
+              setCompactOpen(false);
             }}
           >
             <Icon path="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
-            Overview
+            <span className="rail-label">Overview</span>
           </button>
           <button
+            aria-label="Caterers"
+            title="Caterers"
             aria-current={view === 'directory' ? 'page' : undefined}
             onClick={() => {
               setView('directory');
               setSelected(null);
+              setCompactOpen(false);
             }}
           >
             <Icon path="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-            Caterers
+            <span className="rail-label">Caterers</span>
           </button>
         </nav>
 
-        <div className="account">
+        <div className="account" id="admin-account">
           <div>
             <div className="account-label">Signed in</div>
             <div>{session.email}</div>
           </div>
           <button
+            type="button"
+            aria-label="Sign out"
+            title="Sign out"
             onClick={async () => {
               try {
                 await request('auth/logout', 'POST');
@@ -105,12 +135,13 @@ export function App() {
               }
             }}
           >
-            Sign out
+            <Icon path="M10 17l5-5-5-5m5 5H3m13 8h4V4h-4" />
+            <span className="rail-label">Sign out</span>
           </button>
         </div>
       </aside>
 
-      <main className="admin-main">
+      <main className="admin-main" id="admin-content" tabIndex={-1}>
         {view === 'overview' && <Overview request={request} openDirectory={() => setView('directory')} />}
         {view === 'directory' &&
           (selected ? (
@@ -154,7 +185,7 @@ function SignIn({ onLogin }: { onLogin: (session: Login) => void }) {
   }
   return (
     <main className="sign-in">
-      <form className="panel" onSubmit={signIn}>
+      <form className="panel" onSubmit={signIn} aria-busy={pending}>
         <div className="sign-in-head">
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">
@@ -162,7 +193,6 @@ function SignIn({ onLogin }: { onLogin: (session: Login) => void }) {
             </span>
             <div className="brand-text">
               <strong>Caterly Admin</strong>
-              <small>Super Admin Portal</small>
             </div>
           </div>
           <h1>Sign in to platform console</h1>
@@ -170,7 +200,7 @@ function SignIn({ onLogin }: { onLogin: (session: Login) => void }) {
         </div>
         <label>
           Admin email
-          <input type="email" autoComplete="username" name="email" placeholder="admin@caterly.local" required />
+          <input type="email" autoComplete="username" name="email" required />
         </label>
         <label>
           Password
@@ -188,6 +218,15 @@ function SignIn({ onLogin }: { onLogin: (session: Login) => void }) {
 function message(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong.';
 }
+
+function Loading({ label, count = 1, metrics = false }: { label: string; count?: number; metrics?: boolean }) {
+  return <div role="status" className={metrics ? 'metrics' : 'loading-stack'}>
+    <span className="visually-hidden">{label}</span>
+    {Array.from({ length: count }, (_, index) => <div key={index} className="skeleton" aria-hidden="true" />)}
+  </div>;
+}
+
+const wholeNumber = new Intl.NumberFormat('en-IN');
 
 function Overview({ request, openDirectory }: { request: Request; openDirectory: () => void }) {
   const [metrics, setMetrics] = useState<Metrics | null>(null);
@@ -207,30 +246,14 @@ function Overview({ request, openDirectory }: { request: Request; openDirectory:
     };
   }, [request]);
 
-  const cards = metrics
-    ? [
-        {
-          label: 'Catering businesses',
-          value: metrics.businesses,
-          icon: 'M3 21h18M5 21V7l8-4v18M19 21V11l-6-4',
-        },
-        {
-          label: 'Active trials',
-          value: metrics.trials,
-          icon: 'M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z',
-        },
-        {
-          label: 'Active paid plans',
-          value: metrics.paid,
-          icon: 'M20 6L9 17l-5-5',
-        },
-        {
-          label: 'Suspended businesses',
-          value: metrics.suspended,
-          icon: 'M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z',
-        },
-      ]
-    : [];
+  const cards = metrics ? [
+    { label: 'Catering businesses', value: metrics.businesses },
+    { label: 'Active trials', value: metrics.trials },
+    { label: 'Active paid plans', value: metrics.paid },
+    { label: 'Suspended businesses', value: metrics.suspended },
+  ] : [];
+
+  const axisMaximum = Math.max(1, ...cards.map(({ value }) => value));
 
   return (
     <>
@@ -244,18 +267,18 @@ function Overview({ request, openDirectory }: { request: Request; openDirectory:
         </button>
       </header>
       <Status error={error} />
-      {!metrics && !error && <p role="status">Loading platform activity…</p>}
+      {!metrics && !error && <Loading label="Loading platform activity…" count={4} metrics />}
       {metrics && (
-        <section className="metrics" aria-label="Platform metrics">
+        <section className="metrics overview-metrics" aria-label="Platform metrics">
           {cards.map((card) => (
             <article className="panel metric-card" key={card.label}>
               <div className="metric-top">
                 <span>{card.label}</span>
-                <span className="metric-icon">
-                  <Icon path={card.icon} />
-                </span>
               </div>
-              <strong>{card.value}</strong>
+              <strong>{wholeNumber.format(card.value)}</strong>
+              <div className="count-track" aria-hidden="true">
+                <span style={{ width: `${100 * card.value / axisMaximum}%` }} />
+              </div>
             </article>
           ))}
         </section>
@@ -323,7 +346,7 @@ function Directory({ request, select }: { request: Request; select: (tenant: Ten
         )}
       </form>
       <Status error={error} />
-      {!data && !error && <p role="status">Loading caterers…</p>}
+      {!data && !error && <Loading label="Loading caterers…" count={3} />}
       {data && (
         <section className="panel table-panel">
           {!data.items.length ? (
@@ -332,19 +355,20 @@ function Directory({ request, select }: { request: Request; select: (tenant: Ten
               <p>Try clearing the search query or wait for a catering business to register via the mobile app.</p>
             </div>
           ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Business</th>
-                  <th scope="col">City</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Action</th>
+            <table role="table">
+              <caption className="visually-hidden">Catering businesses</caption>
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Business</th>
+                  <th scope="col" role="columnheader">City</th>
+                  <th scope="col" role="columnheader">Status</th>
+                  <th scope="col" role="columnheader">Action</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {data.items.map((tenant) => (
-                  <tr key={tenant.id}>
-                    <td>
+                  <tr key={tenant.id} role="row">
+                    <td role="cell">
                       <div className="biz-cell">
                         <span className="biz-avatar" aria-hidden="true">
                           {tenant.name.slice(0, 1).toUpperCase()}
@@ -357,14 +381,15 @@ function Directory({ request, select }: { request: Request; select: (tenant: Ten
                         </div>
                       </div>
                     </td>
-                    <td>{tenant.city}</td>
-                    <td>
+                    <td role="cell"><span className="mobile-cell-label">City</span>{tenant.city}</td>
+                    <td role="cell">
+                      <span className="mobile-cell-label">Status</span>
                       <span className={tenant.businessStatus === 'SUSPENDED' ? 'pill warning' : 'pill active'}>
                         {readable(tenant.businessStatus)}
                       </span>
                     </td>
-                    <td>
-                      <button onClick={() => select(tenant)}>Manage →</button>
+                    <td role="cell">
+                      <button onClick={() => select(tenant)} aria-label={'Manage ' + tenant.name}>Manage <span aria-hidden="true">→</span></button>
                     </td>
                   </tr>
                 ))}
@@ -396,7 +421,15 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
   const [error, setError] = useState('');
   const [changed, setChanged] = useState(0);
   const [action, setAction] = useState('');
+  const title = useRef<HTMLHeadingElement>(null);
+  const actionTrigger = useRef<HTMLButtonElement | null>(null);
   const path = `tenants/${tenant.id}`;
+
+  function openAction(next: string, trigger: HTMLButtonElement) {
+    actionTrigger.current = trigger;
+    setAction(next);
+  }
+
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -408,6 +441,14 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
           setDetails(details);
           setAudit(history.items);
           setError('');
+          if (changed > 0) {
+            const trigger = actionTrigger.current;
+            requestAnimationFrame(() => {
+              if (active && !trigger?.isConnected && document.activeElement === document.body) {
+                title.current?.focus();
+              }
+            });
+          }
         }
       },
       (failure) => {
@@ -426,7 +467,7 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
           <button onClick={back} style={{ marginBottom: '0.75rem' }}>
             ← All caterers
           </button>
-          <h1>{details?.tenant.name ?? tenant.name}</h1>
+          <h1 ref={title} tabIndex={-1}>{details?.tenant.name ?? tenant.name}</h1>
           <p className="section-subtitle">
             {tenant.city} · <span className="slug-code">/c/{tenant.slug}</span>
           </p>
@@ -438,7 +479,7 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
         )}
       </header>
       <Status error={error} />
-      {!details && !error && <p role="status">Loading subscription details…</p>}
+      {!details && !error && <Loading label="Loading subscription details…" count={3} />}
       {details && (
         <>
           <section className="panel">
@@ -476,19 +517,19 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
               </div>
             </dl>
             <div className="action-row">
-              <button className="primary" onClick={() => setAction('subscription')}>
+              <button className="primary" onClick={(event) => openAction('subscription', event.currentTarget)}>
                 Change subscription
               </button>
               {details.subscription?.status === 'TRIAL' && (
-                <button onClick={() => setAction('trial')}>Extend trial</button>
+                <button onClick={(event) => openAction('trial', event.currentTarget)}>Extend trial</button>
               )}
-              <button onClick={() => setAction('enable')}>Grant complimentary access</button>
-              <button className="danger" onClick={() => setAction('disable')}>
+              <button onClick={(event) => openAction('enable', event.currentTarget)}>Grant complimentary access</button>
+              <button className="danger" onClick={(event) => openAction('disable', event.currentTarget)}>
                 Pause access
               </button>
               <button
                 className={details.tenant.businessStatus === 'ACTIVE' ? 'danger' : undefined}
-                onClick={() => setAction('status')}
+                onClick={(event) => openAction('status', event.currentTarget)}
               >
                 {details.tenant.businessStatus === 'ACTIVE' ? 'Suspend business' : 'Reactivate business'}
               </button>
@@ -508,7 +549,7 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
                     {override.reason} · {override.expiresAt ? date(override.expiresAt) : 'No expiry'}
                   </p>
                 </div>
-                <button className="danger" onClick={() => setAction(`revoke/${override.id}`)}>
+                <button className="danger" onClick={(event) => openAction(`revoke/${override.id}`, event.currentTarget)}>
                   Revoke
                 </button>
               </div>
@@ -521,15 +562,20 @@ function TenantDetail({ tenant, request, back }: { tenant: Tenant; request: Requ
               path={path}
               request={request}
               details={details}
-              close={() => setAction('')}
+              close={() => {
+                setAction('');
+                (actionTrigger.current ?? title.current)?.focus({ preventScroll: true });
+              }}
               saved={() => {
                 setAction('');
                 setChanged((value) => value + 1);
+                (actionTrigger.current ?? title.current)?.focus({ preventScroll: true });
               }}
             />
           )}
 
           <section className="panel">
+            <p className="visually-hidden" role="status">{changed > 0 ? 'Change saved.' : ''}</p>
             <h2>Subscription audit timeline</h2>
             {audit.length === 0 && <p>No changes recorded yet.</p>}
             {audit.map((item) => (
@@ -582,6 +628,12 @@ function MutationDialog({
   useEffect(() => {
     ref.current?.showModal();
   }, []);
+
+  function dismiss() {
+    ref.current?.close();
+    close();
+  }
+
   const titles: Record<string, string> = {
     subscription: 'Change subscription',
     trial: 'Extend trial',
@@ -592,6 +644,7 @@ function MutationDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError('');
     const form = new FormData(event.currentTarget);
@@ -628,6 +681,7 @@ function MutationDialog({
           expiresAt: timestamp('until'),
         });
       }
+      ref.current?.close();
       saved();
     } catch (failure) {
       setError(message(failure));
@@ -651,18 +705,21 @@ function MutationDialog({
       ref={ref}
       onCancel={(event) => {
         event.preventDefault();
-        if (!busy) close();
+        if (!busy) dismiss();
       }}
       aria-labelledby="action-title"
     >
-      <form onSubmit={submit} className="action-form">
-        <h2 id="action-title">{titles[action] ?? 'Revoke access override'}</h2>
+      <form onSubmit={submit} className="action-form" aria-busy={busy}>
+        <div className="dialog-heading">
+          <h2 id="action-title">{titles[action] ?? 'Revoke access override'}</h2>
+          <p>{details.tenant.name}</p>
+        </div>
         {(action === 'subscription' || action === 'enable') && selectPlan}
         {action === 'subscription' && (
           <>
             <label>
-              Status
-              <select value={status} onChange={(event) => setStatus(event.target.value)}>
+              <span id="subscription-status-label">Status</span>
+              <select aria-labelledby="subscription-status-label" value={status} onChange={(event) => setStatus(event.target.value)}>
                 {['ACTIVE', 'PAST_DUE', 'EXPIRED', 'CANCELLED'].map((item) => (
                   <option key={item} value={item}>
                     {readable(item)}
@@ -702,11 +759,11 @@ function MutationDialog({
         </label>
         <Status error={error} />
         <div className="action-row">
-          <button type="button" disabled={busy} onClick={close}>
+          <button type="button" disabled={busy} onClick={dismiss}>
             Cancel
           </button>
-          <button className="primary" disabled={busy}>
-            {busy ? 'Saving…' : 'Confirm change'}
+          <button className={action === 'disable' || action.startsWith('revoke/') || (action === 'status' && details.tenant.businessStatus === 'ACTIVE') ? 'primary destructive' : 'primary'} disabled={busy}>
+            {busy ? 'Saving…' : titles[action] ?? 'Revoke override'}
           </button>
         </div>
       </form>

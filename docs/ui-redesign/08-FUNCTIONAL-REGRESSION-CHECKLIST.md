@@ -1,6 +1,6 @@
 # Functional and visual regression checklist
 
-**Execution state: pending.** Use synthetic records in isolated QA. Mark each scenario pass, fail or blocked and attach revision, platform/browser/device, role, language, viewport/text scale, observed result and evidence link. Compare baseline to redesigned build using equivalent seed state and the same API version. Redact phones, invitation codes, access/refresh tokens and full request keys. Check key reuse/equality and payload shape without retaining secrets.
+**Execution state: local verification recorded. Release checks remain open.** The scenario evidence and open device checks are in the [verification record](evidence/final.md). Use synthetic records in isolated QA. Mark each scenario pass, fail or blocked and attach revision, platform/browser/device, role, language, viewport/text scale, observed result and evidence link. Compare baseline to redesigned build using equivalent seed state and the same API version. Redact phones, invitation codes, access/refresh tokens and full request keys. Check key reuse/equality and payload shape without retaining secrets.
 
 ## Setup and evidence
 

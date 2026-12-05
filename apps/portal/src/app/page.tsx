@@ -42,11 +42,10 @@ export default async function HomePage({
   const browserApi = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '');
 
   return (
-    <main className="portal-shell">
+    <main className="portal-shell" id="content">
       <section className="portal-hero">
-        <span className="portal-pill">Verified Catering Directory</span>
         <h1>
-          Book trusted caterers &amp; request <span>instant quotations</span>
+          Find a caterer for your next event
         </h1>
         <p className="portal-lead">
           Browse published catering menus, inspect per-guest packages, or open a caterer’s shared booking link and QR
@@ -73,7 +72,7 @@ export default async function HomePage({
       </section>
 
       <div className="portal-section-head">
-        <h2>{search ? `Results for “${search}”` : 'Featured Caterers'}</h2>
+        <h2>{search ? `Results for “${search}”` : 'Published caterers'}</h2>
         <span>{items.length} published {items.length === 1 ? 'caterer' : 'caterers'}</span>
       </div>
 
@@ -81,22 +80,13 @@ export default async function HomePage({
         <div className="portal-empty" role="alert">
           <h3>
             {errorKind === 'outdated'
-              ? 'Restart the Caterly API server to enable the directory'
-              : 'Caterly API is currently unreachable'}
+              ? 'Caterer listings are unavailable'
+              : 'Could not load caterers'}
           </h3>
           <p>
-            {errorKind === 'outdated' ? (
-              <>
-                The running API process on port 4000 is serving an older build without{' '}
-                <code>/api/v1/public/caterers</code>. Stop it (<code>Ctrl+C</code>) and restart with{' '}
-                <code>pnpm --filter @caterly/api dev</code>.
-              </>
-            ) : (
-              <>
-                Start the backend API service (<code>pnpm --filter @caterly/api dev</code>) to browse published
-                caterers and submit event inquiries.
-              </>
-            )}
+            {errorKind === 'outdated'
+              ? 'Open a shared booking link or try the directory again later.'
+              : 'Check your connection and try again.'}
           </p>
         </div>
       ) : items.length === 0 ? (

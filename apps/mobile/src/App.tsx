@@ -11,7 +11,7 @@ import { AssignedEventsScreen, BookingScreen, CalendarScreen } from './screens/b
 import { BusinessProfileScreen, CustomersScreen, MenuScreen, StaffScreen } from './screens/catalog';
 import { InquiriesScreen, InquiryScreen } from './screens/inquiries';
 import { HomeScreen, SettingsScreen, TeamScreen } from './screens/workspace';
-import { Button, Problem, Screen, Spinner } from './ui';
+import { Button, Heading, Problem, Screen, Spinner, useReduceMotion } from './ui';
 
 const Stack = createNativeStackNavigator<Routes>();
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 30000 } } });
@@ -23,7 +23,8 @@ const theme = { ...DefaultTheme, colors: {
 function Navigation() {
   const session = useSession();
   const { t } = useTranslation();
-  if (session.starting) return <Screen standalone><Spinner /></Screen>;
+  const reduceMotion = useReduceMotion();
+  if (session.starting) return <Screen standalone><Heading>Caterly</Heading><Spinner /></Screen>;
   if (session.startupError) return <Screen standalone>
     <Problem error={session.startupError} />
     <Button label={t('retry')} action={() => { void session.recover(); }} />
@@ -31,7 +32,7 @@ function Navigation() {
 
   const scope = session.profile?.activeTenant?.id;
   return <NavigationContainer theme={theme}>
-    <Stack.Navigator screenOptions={{ headerBackTitle: t('back'), headerTintColor: colors.primary }}>
+    <Stack.Navigator screenOptions={{ headerBackTitle: t('back'), headerStyle: { backgroundColor: colors.primaryHover }, headerShadowVisible: false, headerTintColor: colors.ivory, headerTitleStyle: { fontWeight: '600' }, animation: reduceMotion ? 'none' : 'default' }}>
       {!session.profile ? <Stack.Screen name="Login" component={LoginScreen} options={{ title: 'Caterly' }} /> :
         <Stack.Group navigationKey={scope ?? 'setup'}>
           {scope ? <>
@@ -58,7 +59,7 @@ function Navigation() {
 
 export default function App() {
   return <SafeAreaProvider>
-    <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+    <StatusBar barStyle="light-content" backgroundColor={colors.primaryHover} />
     <QueryClientProvider client={queries}>
       <SessionProvider><Navigation /></SessionProvider>
     </QueryClientProvider>

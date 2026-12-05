@@ -1,36 +1,43 @@
-# Redesign status · 3 December 2026
+# Redesign status · 5 December 2026
 
-**Planning package ready for review. Implementation awaits explicit approval of this redesign.** Earlier authorization for the functional pilot applies to a different scope. Source reviewed at local base ec09d1f plus the current working tree. This is a source-based UI audit and design proposal. The generated photograph and seven boards are review artifacts, not live captures.
+## Royal Indian Celebrations implementation
 
-| Phase | Status | Evidence / next action |
-|---|---|---|
-| 0 · Audit and baseline | Source inventory complete; runtime baselines pending | [Audit](00-EXISTING-UI-AUDIT.md). After approval, snapshot tracked and untracked functional work, baseline J1/J2 and capture devices/web before changing styles. |
-| 1 · Foundations | Proposed | [Design system](02-DESIGN-SYSTEM.md). Approve palette and compare sample typography in all three native languages. |
-| 2 · Public site | Proposed | [Public plan](04-PUBLIC-WEBSITE-UI-PLAN.md). Build sparse tenant first, then add data-backed sections. |
-| 3 · Mobile home and navigation | Proposed | [Mobile plan](03-MOBILE-APP-UI-PLAN.md). Verify scoped stack and role-specific Home. |
-| 4 · Remaining mobile routes | Proposed | Same screen sheets. Work in identity, catalog and event-operation slices. |
-| 5 · Admin | Proposed | [Admin plan](05-ADMIN-DASHBOARD-UI-PLAN.md). Cover four views and six dialog variants. |
-| 6 · Refinement | Proposed | [Motion and accessibility](06-MOTION-DESIGN-SYSTEM.md). Capture both native OSes and both web engines. |
-| 7 · Sign-off | Proposed | [Regression checklist](08-FUNCTIONAL-REGRESSION-CHECKLIST.md). Verify both complete journeys and link baseline/final evidence. |
+The royal-theme frontend is implemented across the three applications and verified locally. Native Android, physical-device integrations and assistive-technology sign-off remain open.
 
-## Approval record
-
-Planning verification matched all 17 route names to the native stack and checked the local document/asset links. The standalone concept gallery rendered in headless Chromium at 320, 390 and 1440 CSS pixels, with all seven boards present, images loaded and no page overflow. These checks apply to the review artifacts. Runtime UI baseline, screen-reader checks and functional sign-off are still Phase 0–7 work.
-
-- [ ] Owner accepts the platform-specific compositions and proposed revised brand tokens. [Seven annotated boards](visual-concepts/index.html)
-- [ ] Owner accepts the data-dependent storefront, including a text-led minimal profile and omission of unsupported Services/Festive/Why choose us sections.
-- [ ] Owner accepts the existing mobile stack and admin view structure, the single-form public flow, and retention of source/package semantics.
-- [ ] Owner accepts the phased release/rollback criteria and device/accessibility verification. [Execution roadmap](07-IMPLEMENTATION-ROADMAP.md)
-
-## Open items for implementation
-
-| Item | Owner / resolution |
+| Area | Implementation and verification |
 |---|---|
-| Source-only findings, no fresh screenshots of running apps/AT traces in this planning pass | Implementation engineer captures real baselines in Phase 0. Use existing read-only evidence in [project phase status](../PHASE-STATUS.md) for historical context. |
-| Native Android, physical-device and staging acceptance previously outstanding | QA records device/build evidence before native sign-off. Use local synthetic data for development where staging is unavailable. |
-| Business photo rights, no field for captions, focal point, services, festive taxonomy, verified metrics or other social links | Caterer supplies factual description and permitted photos using today's profile. Missing sections remain omitted. Separate decision for any structured public content. |
-| Current package selector drops tracking when replacing the query | Preserve the observed URL/payload in this scope. Product owner can consider a separate attribution correction. |
-| Fonts named in current design tokens, no matching bundled UI font set | Design/engineering verify licensed local assets and Marathi/Hindi rendering, otherwise use platform fallbacks. |
-| Existing mobile dependency findings and old architecture | Retain current dependency set for the base design. Dependency remediation and hosted pilot use their existing project workstreams. |
+| Public Next.js storefront | Tenant photography fills an ornamental arch above the inquiry CTA. The About layout can use a second published photo. Packages, gallery, inquiry and contact each have a distinct composition. An original lotus and repeating textile ornament carry the design when media is unavailable. The public projection supplies no structured service or festive categories, so the storefront displays the tenant’s supplied description and packages. All pictured food in the QA captures comes from the existing synthetic fixture. |
+| Mobile React Native CLI | Shared native navigation and controls carry the design across the existing routes. Updated the sign-in and business mastheads, reminders, calendar, record cards, selectors, status indicators and press feedback. Two passing iPhone simulator walkthroughs covered onboarding, register/join, OTP, Home, calendar, booking, customers, menus, profile, team, staff, inquiries and form/detail, settings, business switching screen, Marathi/Hindi and staff assigned events. |
+| Super Admin | Dark wine navigation, revised sign-in and management surfaces, and animated count bars driven by the four existing metrics. Chromium and WebKit exercised sign-in, real pagination, tenant details, conditional subscription edits, audit refresh, focus restoration and session expiry. |
+| Accessibility and responsive refinements | Compacted the phone header after screenshot review. Section navigation closes on selection or Escape. Fixed 200% text overflow on admin sign-in. Both browser engines passed at 320 CSS pixels with doubled root text size on the storefront and admin sign-in. Motion follows platform preferences. |
+| Regression | Workspace lint, type checking, production builds, token parity and four isolated PostgreSQL tests passed. Android production JS bundling passed. Both browser engines covered five viewport widths, successful inquiry submission, validation, failed media, retry keys, duplicate-submit prevention, package/source links and receipt focus. Native release simulator build and both iOS walkthroughs ran locally. |
 
-**Next action on approval:** follow Phase 0 in [the central roadmap](07-IMPLEMENTATION-ROADMAP.md). Record date, approval scope, baseline identifier, test evidence and outstanding blockers here after each phase. The application pilot remains tracked in [the pilot runbook](../PILOT-RUNBOOK.md).
+**Evidence.** [Desktop storefront](evidence/royal/storefront-1440.png) · [Tablet](evidence/royal/storefront-768.png) · [Phone](evidence/royal/storefront-390.png) · [iOS Home](evidence/royal/ios-home.png) · [iOS calendar](evidence/royal/ios-calendar.png) · [Super Admin](evidence/royal/admin-overview-chromium-1440.png) · [All captures](evidence/royal/)
+
+**Files in this iteration.** Shared palette and generated CSS in `packages/ui-tokens/src/`. Storefront layout and section menu in `apps/portal/src/app/c/[slug]/`, directory styling in `portal.css`, and decorative SVGs in `apps/portal/public/ornaments/`. Native changes in `App.tsx`, `ui.tsx` and the auth, bookings, operations-ui and workspace screen modules. Admin changes in `apps/admin/src/App.tsx` and `admin.css`.
+
+**Remaining release checks.** Build and exercise the native Android app on a host with a JDK, Android SDK and emulator or device. Verify VoiceOver, TalkBack, physical-device media/share flows and the full role-by-locale matrix. Field performance requires a deployed environment.
+
+## Previous checkpoint · 3 December 2026
+
+**Resumed. Local redesign verification passed with device and release checks open.** The redesign source for all three apps is in the working tree against recovery commit `ac6033e4273fc2ff54b1dd9f0669a3ee1e482253`. [Local verification record](evidence/final.md) · [Session handover](SESSION-HANDOVER.md)
+
+| Phase | Status | Completed and still open |
+|---|---|---|
+| 0 · Audit and baseline | Local baseline captured; Android gap open | Captured the clean recovery revision, PostgreSQL integration results, Chromium and WebKit screenshots, and signed iOS language picker and Home. The native Android baseline could not run on this machine. [Baseline](evidence/baseline.md) |
+| 1 · Foundations | Implemented and locally checked | Generated web CSS custom properties from shared TS tokens. Added type roles, semantic colors, timing tokens, and native controls and loading states. Token generation check, lint, typecheck and builds passed. |
+| 2 · Public site | Implemented and locally verified | Chromium and WebKit passed the final rich/minimal storefront, failed-media fallback, source/package combinations, disabled pending submission, retry and receipt checks. Both engines completed a real synthetic inquiry and rendered the receipt. |
+| 3 · Mobile Home and navigation | Implemented; cross-device checks open | Reworked Home and navigation presentation and added OS Reduce Motion handling. Final signed iOS run passed Home and relaunch. Earlier API checks exercised role gates and tenant switching. Physical-device and native Android checks remain open. |
+| 4 · Remaining mobile routes | Implemented, cross-device checks open | iOS passed inquiry, settled Booking, largest-text Marathi/Hindi Settings, business-switch navigation, QR and PDF sharing, and photo-picker cancellation. Full role-by-locale coverage, media upload and physical-device integrations remain open. |
+| 5 · Super Admin | Implemented and locally verified | Corrected keyboard focus on dismissal and save. Both engines passed real pagination, PAST_DUE/EXPIRED/CANCELLED payloads, audit refetch, Escape and 401 UI recovery. Earlier Chromium run had all six dialog variants across seven audited actions. Screen-reader coverage remains open. |
+| 6 · Motion, accessibility, responsiveness | Implemented; release QA open | Verified web reduced motion, five viewport widths from 320 to 1440 CSS px, and a 200% root text-size override at 320 CSS px on portal and sign-in. iOS passed Settings at the largest accessibility size. VoiceOver, TalkBack, low-end Android and production field measurements remain open. |
+| 7 · Regression sign-off | Local checks passed; release sign-off pending | Lint, typecheck, builds, token check, four database-backed tests, Android JS bundle and iOS simulator passed. Browser QR-to-settlement and admin access workflows ran against the real API. Final native Android and physical-device gates remain open. [Verification record](evidence/final.md) |
+
+## Evidence and scope
+
+- **Public:** [Desktop storefront](evidence/after/portal-rich-chromium-1440.png) · [Phone storefront](evidence/after/portal-rich-webkit-390.png) · [Failed media](evidence/after/portal-missing-media-webkit-390.png) · [Inquiry receipt](evidence/after/portal-receipt-chromium-1440.png).
+- **Mobile:** [Home](evidence/after/ios-home-en.png) · [Inquiry form](evidence/after/ios-inquiry-form.png) · [Booking](evidence/after/ios-booking.png) · [Marathi Settings](evidence/after/ios-settings-mr.png) · [Hindi Settings](evidence/after/ios-settings-hi.png).
+- **Admin:** [Overview](evidence/after/admin-overview-chromium-1440.png) · [Directory](evidence/after/admin-directory-webkit-1440.png) · [Audit](evidence/after/admin-audit-chromium-1440.png).
+- The public API supplies profile content, packages, photos and contact details. Standalone services and festive sections need supported content. The store displays available information in About and Menu. Existing package selection still replaces the source query. [Public plan](04-PUBLIC-WEBSITE-UI-PLAN.md)
+
+**Remaining release gate:** run the native Android build on a JDK and Android SDK host, then complete physical-device sharing, picker and camera checks plus VoiceOver and TalkBack. Record device, OS and build in the regression checklist. No physical iPhone was attached to the QA host. [Regression checklist](08-FUNCTIONAL-REGRESSION-CHECKLIST.md)

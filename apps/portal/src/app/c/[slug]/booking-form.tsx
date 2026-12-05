@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 
 export interface PublicPackage {
@@ -23,6 +23,10 @@ export default function BookingForm({
 }) {
   const [status, setStatus] = useState<'editing' | 'submitting' | 'received'>('editing');
   const [error, setError] = useState('');
+  const receipt = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (status === 'received') receipt.current?.focus({ preventScroll: true });
+  }, [status]);
   const last = useRef({ key: '', body: '' });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -74,8 +78,7 @@ export default function BookingForm({
   if (status === 'received') {
     return (
       <section className="booking-panel booking-received" id="quote" aria-live="polite">
-        <span className="booking-pill">Inquiry Sent</span>
-        <h2>Thank you — your inquiry has been received</h2>
+        <h2 ref={receipt} tabIndex={-1}>Thank you — your inquiry has been received</h2>
         <p>The caterer will review your event details and reach out on the mobile number you provided with a tailored quotation.</p>
         <div>
           <button
@@ -97,48 +100,58 @@ export default function BookingForm({
     <section className="booking-panel" id="quote">
       <h2>Request a quotation</h2>
       <p className="booking-panel-sub">Share your event date, expected guest count, and menu preferences for a personalized quote.</p>
-      <form className="booking-form" onSubmit={submit}>
-        <label>
-          Your name
-          <input name="name" autoComplete="name" maxLength={120} placeholder="e.g., Priya Kulkarni" required />
-        </label>
-        <label>
-          Mobile number
-          <input name="phone" type="tel" autoComplete="tel" maxLength={24} placeholder="10-digit mobile number" required />
-        </label>
-        <label>
-          Event date
-          <input name="eventDate" type="date" required />
-        </label>
-        <label>
-          Number of guests
-          <input name="guestCount" type="number" inputMode="numeric" min="1" max="100000" placeholder="e.g., 150" required />
-        </label>
-        <label>
-          Event type
-          <input name="eventType" maxLength={80} placeholder="Wedding, reception, corporate…" required />
-        </label>
-        <label>
-          Venue / locality (optional)
-          <input name="venue" maxLength={200} placeholder="Banquet hall or area" />
-        </label>
-        {packages.length > 0 && (
-          <label className="full">
-            Menu preference (optional)
-            <select name="packageId" defaultValue={defaultPackageId}>
-              <option value="">I’ll discuss it with the caterer</option>
-              {packages.map((item) => (
-                <option value={item.id} key={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-        <label className="full">
-          Notes &amp; dietary requests (optional)
-          <textarea name="notes" rows={3} maxLength={2000} placeholder="Jain options, live counters, meal timing…" />
-        </label>
+      <form className="booking-form" onSubmit={submit} aria-busy={status === 'submitting'}>
+        <fieldset className="form-group">
+          <legend>Your details</legend>
+          <div className="form-fields">
+            <label>
+              Your name
+              <input name="name" autoComplete="name" maxLength={120} placeholder="e.g., Priya Kulkarni" required />
+            </label>
+            <label>
+              Mobile number
+              <input name="phone" type="tel" autoComplete="tel" maxLength={24} placeholder="10-digit mobile number" required />
+            </label>
+          </div>
+        </fieldset>
+        <fieldset className="form-group">
+          <legend>Event details</legend>
+          <div className="form-fields">
+            <label>
+              Event date
+              <input name="eventDate" type="date" required />
+            </label>
+            <label>
+              Number of guests
+              <input name="guestCount" type="number" inputMode="numeric" min="1" max="100000" placeholder="e.g., 150" required />
+            </label>
+            <label>
+              Event type
+              <input name="eventType" maxLength={80} placeholder="Wedding, reception, corporate…" required />
+            </label>
+            <label>
+              Venue / locality (optional)
+              <input name="venue" maxLength={200} placeholder="Banquet hall or area" />
+            </label>
+            {packages.length > 0 && (
+              <label className="full">
+                Menu preference (optional)
+                <select name="packageId" defaultValue={defaultPackageId}>
+                  <option value="">I’ll discuss it with the caterer</option>
+                  {packages.map((item) => (
+                    <option value={item.id} key={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="full">
+              Notes &amp; dietary requests (optional)
+              <textarea name="notes" rows={3} maxLength={2000} placeholder="Jain options, live counters, meal timing…" />
+            </label>
+          </div>
+        </fieldset>
         <div className="trap" aria-hidden="true">
           <label>
             Website

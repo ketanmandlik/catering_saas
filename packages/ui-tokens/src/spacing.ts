@@ -21,8 +21,8 @@ export const radii = {
   none: 0,
   sm: 6,
   md: 8,
-  button: 12, // 10–12px button radius
-  card: 14, // 12–14px card radius
+  button: 8,
+  card: 12,
   lg: 12,
   xl: 14,
   '2xl': 20,

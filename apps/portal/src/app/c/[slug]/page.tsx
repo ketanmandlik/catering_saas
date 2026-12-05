@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import BookingForm from './booking-form';
+import CatererImage from './caterer-image';
+import SectionMenu from './section-menu';
 import type { PublicPackage } from './booking-form';
 import './booking.css';
 
@@ -59,94 +61,76 @@ export default async function CatererProfilePage({ params, searchParams }: PageP
   const browserApi = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1').replace(/\/$/, '');
   const photo = (id: string) => `${browserApi}/public/caterers/${slug}/media/${id}`;
 
+  const sections = [
+    { id: 'home', label: 'Home', visible: true },
+    { id: 'about', label: 'About', visible: Boolean(page.description?.trim()) },
+    { id: 'packages', label: 'Menu', visible: page.packages.length > 0 },
+    { id: 'photos', label: 'Gallery', visible: page.galleryIds.length > 0 },
+    { id: 'contact', label: 'Contact', visible: true },
+  ].filter(({ visible }) => visible);
+  const sectionLinks = sections.map(({ id, label }) => <a key={id} href={'#' + id}>{label}</a>);
+  const whatsapp = page.whatsapp ? 'https://wa.me/' + page.whatsapp.replace(/^\+/, '') : null;
+  const area = [page.city, page.state].filter(Boolean).join(', ');
+
   return (
-    <main className="booking-page">
-      <div className="booking-breadcrumb">
-        <Link className="booking-back" href="/">
-          ← All caterers
-        </Link>
-        <nav className="booking-nav-links" aria-label="Page sections">
-          {page.galleryIds.length > 0 && <a href="#photos">Photos</a>}
-          {page.packages.length > 0 && <a href="#packages">Menu packages</a>}
-          <a href="#quote">Request quote</a>
-        </nav>
-      </div>
-
-      <header className="booking-hero">
-        <div className="booking-hero-head">
-          {page.logoId ? (
-            <img className="booking-logo" src={photo(page.logoId)} alt={`${page.name} logo`} width={72} height={72} />
-          ) : (
-            <div className="booking-monogram" aria-hidden="true">
-              {page.name.slice(0, 1).toUpperCase()}
-            </div>
-          )}
-          <div className="booking-badges">
-            <span className="booking-pill">Verified Caterer</span>
-            <span className="booking-location">
-              {page.city}, {page.state}
-            </span>
-          </div>
-        </div>
-
-        <div>
-          <h1>{page.name}</h1>
-          {page.tagline && <p className="booking-tagline">{page.tagline}</p>}
-          {page.description && <p className="booking-description">{page.description}</p>}
-          {page.serviceAreas && <p className="booking-service-areas">Serving {page.serviceAreas}</p>}
-        </div>
-
-        <div className="booking-actions">
-          <a className="primary" href="#quote">
-            Request a quotation
-          </a>
-          {page.whatsapp ? (
-            <a className="secondary" href={`https://wa.me/${page.whatsapp.replace(/^\+/, '')}`}>
-              Message on WhatsApp
-            </a>
-          ) : (
-            <a className="secondary" href={`tel:${page.phone}`}>
-              Call {page.phone}
-            </a>
-          )}
+    <main className="booking-page" id="content">
+      <header className="store-nav">
+        <a className="store-brand" href="#home">
+          {page.logoId && <CatererImage src={photo(page.logoId)} alt="" width={40} height={40} />}
+          <span>{page.name}</span>
+        </a>
+        <nav className="store-links" aria-label="Storefront sections">{sectionLinks}</nav>
+        <div className="store-nav-actions">
+          <SectionMenu>{sectionLinks}</SectionMenu>
+          <a className="primary" href="#quote">Enquire</a>
         </div>
       </header>
 
-      {page.galleryIds.length > 0 && (
-        <section aria-labelledby="photos">
-          <h2 id="photos">Food &amp; event gallery</h2>
-          <div className="booking-gallery">
-            {page.galleryIds.map((id, index) => (
-              <img
-                className="booking-photo"
-                key={id}
-                src={photo(id)}
-                alt={`${page.name} photo ${index + 1}`}
-                loading="lazy"
-                width={400}
-                height={300}
-              />
-            ))}
+      <section id="home" className={'store-hero' + (page.galleryIds.length ? ' store-hero-with-photo' : '')} aria-labelledby="business-name">
+        <div className="hero-arc" aria-hidden="true" />
+        <div className="store-hero-copy">
+          <span className="lotus" aria-hidden="true" />
+          <p className="store-location">{area}</p>
+          <h1 id="business-name">{page.name}</h1>
+          {page.tagline && <p className="store-tagline">{page.tagline}</p>}
+          <div className="store-actions">
+            <a className="primary" href="#quote">Request a quotation</a>
+            {page.packages.length > 0 && <a className="store-link" href="#packages">View menu <span aria-hidden="true">↓</span></a>}
           </div>
+        </div>
+        {page.galleryIds.length > 0 && (
+          <div className="store-hero-media">
+            <CatererImage src={photo(page.galleryIds[0])} alt="" width={640} height={480} fetchPriority="high" />
+          </div>
+        )}
+      </section>
+
+      {page.description?.trim() && (
+        <section className="store-section store-about" id="about" aria-labelledby="about-title">
+          {page.galleryIds.length > 1 && <div className="story-image"><CatererImage src={photo(page.galleryIds[1])} alt="" width={480} height={540} loading="lazy" /></div>}
+          <div className="story-text"><h2 id="about-title">About the caterer</h2>
+          <p>{page.description}</p></div>
         </section>
       )}
 
       {page.packages.length > 0 && (
-        <section aria-labelledby="packages">
-          <h2 id="packages">Menu packages</h2>
+        <section className="store-section" id="packages" aria-labelledby="packages-title">
+          <div className="menu-heading"><span className="lotus" aria-hidden="true" /><h2 id="packages-title">Menu packages</h2></div>
           <div className="booking-packages">
             {page.packages.map((item) => (
               <article key={item.id}>
-                <h3>{item.name}</h3>
-                {item.description && <p className="pkg-desc">{item.description}</p>}
+                <div>
+                  <h3>{item.name}</h3>
+                  {item.description && <p className="pkg-desc">{item.description}</p>}
+                </div>
                 <div className="pkg-footer">
                   {item.pricePaise !== undefined ? (
                     <p className="price">{currency.format(item.pricePaise / 100)} / guest</p>
                   ) : (
-                    <span className="pkg-desc">Custom pricing on quote</span>
+                    <span>Custom pricing on quote</span>
                   )}
-                  <a className="pkg-select" href={`?pkg=${encodeURIComponent(item.id)}#quote`}>
-                    Select →
+                  <a className="store-link" href={'?pkg=' + encodeURIComponent(item.id) + '#quote'}>
+                    Select <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </article>
@@ -155,7 +139,43 @@ export default async function CatererProfilePage({ params, searchParams }: PageP
         </section>
       )}
 
-      <BookingForm slug={slug} packages={page.packages} source={source} defaultPackageId={defaultPackageId} />
+      {page.galleryIds.length > 0 && (
+        <section className="store-section" id="photos" aria-labelledby="photos-title">
+          <h2 id="photos-title">Food &amp; event gallery</h2>
+          <div className="booking-gallery" data-count={page.galleryIds.length}>
+            {page.galleryIds.map((id, index) => (
+              <CatererImage
+                className="booking-photo"
+                key={id}
+                src={photo(id)}
+                alt={page.name + ' gallery photo ' + (index + 1)}
+                loading="lazy"
+                width={400}
+                height={300}
+              />
+            ))}
+          </div>
+          <p className="gallery-fallback">Photos are temporarily unavailable.</p>
+        </section>
+      )}
+
+      <div className="store-section store-quote">
+        <BookingForm slug={slug} packages={page.packages} source={source} defaultPackageId={defaultPackageId} />
+      </div>
+
+      <footer className="store-section store-contact" id="contact">
+        <span className="lotus" aria-hidden="true" />
+        <div>
+          <h2>Contact</h2>
+          <p>{page.name} · {area}</p>
+          {page.serviceAreas && <p>Serving {page.serviceAreas}</p>}
+        </div>
+        <div className="store-actions">
+          <a className="secondary" href={'tel:' + page.phone}>Call {page.phone}</a>
+          {whatsapp && <a className="secondary" href={whatsapp}>Message on WhatsApp</a>}
+        </div>
+        <Link className="store-link" href="/">All caterers</Link>
+      </footer>
     </main>
   );
 }

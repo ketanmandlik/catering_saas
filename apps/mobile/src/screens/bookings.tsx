@@ -14,9 +14,9 @@ import {
   formatWeekdayNarrowUtc,
 } from '../formatters';
 import { requestKey } from '../request-key';
-import { Button, Card, Copy, Field, Heading, Problem, Screen } from '../ui';
+import { Amount, Button, Card, Copy, EmptyState, Field, Heading, Pill, Problem, Screen, SectionTitle } from '../ui';
 import { useAction, type Routes } from './auth';
-import { Choice, QueryState, Tick, bookingLabels, paise, toChoices, useMoney, useScopedQuery, type Listed, type RecordSummary } from './operations-ui';
+import { Choice, QueryState, Tick, bookingLabels, bookingTones, paise, toChoices, useMoney, useScopedQuery, type Listed, type RecordSummary } from './operations-ui';
 
 interface Booking {
   id: string; eventDate: string; timeSlot: string | null; venue: string | null; status: string; totalPaise: number;
@@ -60,11 +60,11 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<Routes, 'C
     <Card>
       <View style={calendarStyles.header}>
         <Pressable accessibilityRole="button" accessibilityLabel={t('previousMonth')} onPress={() => move(-1)} style={calendarStyles.arrow}>
-          <Text style={calendarStyles.label}>‹</Text>
+          <Text style={calendarStyles.month}>‹</Text>
         </Pressable>
-        <Copy>{formatMonthYearUtc(month, i18n.language)}</Copy>
+        <Text style={calendarStyles.month}>{formatMonthYearUtc(month, i18n.language)}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel={t('nextMonth')} onPress={() => move(1)} style={calendarStyles.arrow}>
-          <Text style={calendarStyles.label}>›</Text>
+          <Text style={calendarStyles.month}>›</Text>
         </Pressable>
       </View>
       <View style={calendarStyles.grid}>
@@ -86,10 +86,11 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<Routes, 'C
       {day && <Button label={t('wholeMonth')} secondary action={() => { setDay(''); setPage(1); }} />}
     </Card>
     <QueryState pending={list.isPending} error={list.error} retry={() => { void list.refetch(); }}>
-      {list.data?.items.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
-      {list.data?.items.map((booking) => <Card key={booking.id}>
+      {list.data?.items.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
+      {list.data?.items.map((booking) => <Card key={booking.id} variant="row">
         <Copy>{booking.eventDate}{booking.timeSlot ? ` · ${booking.timeSlot}` : ''}</Copy>
-        <Copy>{t(bookingLabels[booking.status])} · {money(booking.totalPaise)}</Copy>
+        <Pill label={t(bookingLabels[booking.status])} tone={bookingTones[booking.status]} />
+        <Amount>{money(booking.totalPaise)}</Amount>
         {booking.venue && <Copy>{booking.venue}</Copy>}
         <Button label={t('booking')} action={() => navigation.navigate('Booking', { id: booking.id })} secondary />
       </Card>)}
@@ -100,11 +101,10 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<Routes, 'C
 }
 
 export function BookingScreen({ route }: NativeStackScreenProps<Routes, 'Booking'>) {
-  const { t } = useTranslation();
   const path = `bookings/${route.params.id}`;
   const lookup = useScopedQuery<BookingDetails>(path);
 
-  return <Screen><Heading>{t('booking')}</Heading>
+  return <Screen>
     <QueryState pending={lookup.isPending} error={lookup.error} retry={() => { void lookup.refetch(); }}>
       {lookup.data && <BookingEditor path={path} booking={lookup.data} />}
     </QueryState>
@@ -150,32 +150,41 @@ function BookingEditor({ path, booking }: { path: string; booking: BookingDetail
 
   return <>
     <Card>
-      <Copy>{booking.customer.name} · {booking.eventDate}</Copy>
-      <Copy>{t(bookingLabels[booking.status])}</Copy>
+      <Pill label={t(bookingLabels[booking.status])} tone={bookingTones[booking.status]} />
+      <Heading>{booking.customer.name}</Heading>
+      <Copy>{booking.eventDate}{booking.timeSlot ? ` · ${booking.timeSlot}` : ''}</Copy>
       {booking.venue && <Copy>{booking.venue}</Copy>}
-      {booking.conflict && <Copy>{t('conflict')}</Copy>}
-      <Copy>{t('total')} · {money(booking.totalPaise)}</Copy>
-      <Copy>{t('received')} · {money(booking.paidPaise)}</Copy>
-      <Copy>{t('balance')} · {money(booking.balancePaise)}</Copy>
-      <Button label={t('callCustomer')} secondary action={() => { void act(() => Linking.openURL(`tel:${booking.customer.phone}`)); }} />
-      <Button label={t('messageCustomer')} secondary action={() => { void act(() => Linking.openURL(`https://wa.me/${booking.customer.phone.replace('+', '')}`)); }} />
-      {booking.venue && <Button label={t('map')} secondary action={() => { void act(() => Linking.openURL(
-        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.venue ?? '')}`)); }} />}
+      {booking.conflict && <Pill label={t('conflict')} tone="warning" />}
+      <View style={calendarStyles.contactActions}>
+        <Button label={t('callCustomer')} quiet action={() => { void act(() => Linking.openURL(`tel:${booking.customer.phone}`)); }} />
+        <Button label={t('messageCustomer')} quiet action={() => { void act(() => Linking.openURL(`https://wa.me/${booking.customer.phone.replace('+', '')}`)); }} />
+        {booking.venue && <Button label={t('map')} quiet action={() => { void act(() => Linking.openURL(
+            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.venue ?? '')}`)); }} />}
+      </View>
       {plan && booking.status === 'CONFIRMED' && <Button label={t('startEvent')} disabled={running} action={() => status('IN_PROGRESS', 'startEvent')} />}
       {plan && booking.status === 'IN_PROGRESS' && <Button label={t('closeEvent')} disabled={running} action={() => status('COMPLETED', 'closeEvent')} />}
       {plan && isOpen && <Button label={t('cancelBooking')} secondary disabled={running} action={() => status('CANCELLED', 'cancelBooking')} />}
     </Card>
-    <Heading>{t('payments')}</Heading>
-    {booking.payments.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
-    {booking.payments.map((entry) => <Card key={entry.id}>
-      <Copy>{t(paymentTypes[entry.paymentType])} · {money(entry.amountPaise)} · {t(methods[entry.method])}</Copy>
+    <Card variant="accent">
+      <Copy>{t('balance')}</Copy>
+      <Amount prominent>{money(booking.balancePaise)}</Amount>
+      <View style={calendarStyles.ledgerLine}><Copy>{t('total')}</Copy><Amount>{money(booking.totalPaise)}</Amount></View>
+      <View style={calendarStyles.ledgerLine}><Copy>{t('received')}</Copy><Amount>{money(booking.paidPaise)}</Amount></View>
+    </Card>
+    <SectionTitle>{t('payments')}</SectionTitle>
+    {booking.payments.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
+    {booking.payments.map((entry) => <Card key={entry.id} variant="row">
+      <View style={calendarStyles.ledgerLine}>
+        <Copy>{t(paymentTypes[entry.paymentType])} · {t(methods[entry.method])}</Copy>
+        <Amount>{money(entry.amountPaise)}</Amount>
+      </View>
       <Copy>{formatIstDate(entry.createdAt, i18n.language)}</Copy>
       {entry.reference && <Copy>{entry.reference}</Copy>}
     </Card>)}
     {plan && <PaymentEditor path={path} cancelled={booking.status === 'CANCELLED'} />}
     {(has('CHECKLISTS') || booking.tasks.length > 0) && <>
-      <Heading>{t('checklist')}</Heading>
-      {booking.tasks.map((entry) => <Tick key={entry.id} label={entry.label} value={Boolean(entry.completedAt)} onChange={(done) => {
+      <SectionTitle>{t('checklist')}</SectionTitle>
+      {booking.tasks.map((entry) => <Tick key={entry.id} label={entry.label} value={Boolean(entry.completedAt)} readOnly={!has('CHECKLISTS') || !isOpen} onChange={(done) => {
         if (has('CHECKLISTS') && isOpen) mutate(`checklist/${entry.id}`, 'PATCH', { done });
       }} />)}
       {has('CHECKLISTS') && isOpen && <Card>
@@ -194,7 +203,7 @@ function BookingEditor({ path, booking }: { path: string; booking: BookingDetail
       </Card>}
     </>}
     {(has('STAFF_SCHEDULING') || booking.staff.length > 0) && <>
-      <Heading>{t('assigned')}</Heading>
+      <SectionTitle>{t('assigned')}</SectionTitle>
       {booking.staff.map((entry) => <Copy key={entry.id}>{entry.name}</Copy>)}
       {has('STAFF_SCHEDULING') && isOpen && <Card>
         <QueryState pending={roster.isPending} error={roster.error} retry={() => { void roster.refetch(); }}>
@@ -237,9 +246,10 @@ function PaymentEditor({ path, cancelled }: { path: string; cancelled: boolean }
   }
 
   return <Card>
-    <Choice label={t('payments')} selected={type} options={Object.entries(paymentTypes)
+    <SectionTitle>{t('recordPayment')}</SectionTitle>
+    <Choice label={t('paymentType')} selected={type} options={Object.entries(paymentTypes)
       .filter(([value]) => !cancelled || value === 'REFUND').map(([value, key]) => ({ value, label: t(key) }))} onSelect={setType} />
-    <Choice label={t('payments')} selected={method} options={Object.entries(methods)
+    <Choice label={t('paymentMethod')} selected={method} options={Object.entries(methods)
       .map(([value, key]) => ({ value, label: t(key) }))} onSelect={setMethod} />
     <Field label={t('amount')} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
     <Field label={t('reference')} value={reference} onChangeText={setReference} />
@@ -257,10 +267,10 @@ export function AssignedEventsScreen() {
   return <Screen>
     <Heading>{t('assignedEvents')}</Heading>
     <QueryState pending={events.isPending} error={events.error} retry={() => { void events.refetch(); }}>
-      {events.data?.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
+      {events.data?.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
       {events.data?.map((event) => <Card key={event.id}>
-        <Copy>{event.eventDate}{event.timeSlot ? ` · ${event.timeSlot}` : ''}</Copy>
-        <Copy>{t(bookingLabels[event.status])}</Copy>
+        <SectionTitle>{event.eventDate}{event.timeSlot ? ` · ${event.timeSlot}` : ''}</SectionTitle>
+        <Pill label={t(bookingLabels[event.status])} tone={bookingTones[event.status]} />
         {event.venue && <Copy>{event.venue}</Copy>}
         {event.tasks.map((task) => <Tick key={task.id} label={task.label} value={Boolean(task.completedAt)} onChange={(done) => {
           if (running) return;
@@ -276,9 +286,12 @@ export function AssignedEventsScreen() {
 }
 
 const calendarStyles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
+  contactActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm },
+  ledgerLine: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
+  month: { color: colors.ivory, fontSize: 18, lineHeight: 28, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
+  header: { backgroundColor: colors.primaryHover, borderBottomWidth: 2, borderBottomColor: colors.antiqueGold, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: '14.28%', height: 43, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
+  cell: { width: '14.28%', minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 24 },
   arrow: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   label: { fontSize: 16, color: colors.textPrimary, lineHeight: 24 },
   selected: { backgroundColor: colors.primary },

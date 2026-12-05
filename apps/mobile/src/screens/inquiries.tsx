@@ -6,10 +6,10 @@ import NativeShare from 'react-native-share';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../auth/session';
 import { requestKey } from '../request-key';
-import { Button, Card, Copy, Field, Heading, Problem, Screen } from '../ui';
+import { Amount, Button, Card, Copy, EmptyState, Field, Heading, Pill, Problem, Screen, SectionTitle } from '../ui';
 import { useAction, type Routes } from './auth';
 import {
-  Choice, QueryState, inquiryLabels, paise, toChoices, useMoney, useScopedQuery,
+  Choice, QueryState, inquiryLabels, inquiryTones, paise, toChoices, useMoney, useScopedQuery,
   type Listed, type RecordSummary,
 } from './operations-ui';
 
@@ -40,11 +40,12 @@ export function InquiriesScreen({ navigation }: NativeStackScreenProps<Routes, '
         options={[{ value: '', label: t('all') }, ...Object.entries(inquiryLabels).map(([value, key]) => ({ value, label: t(key) }))]}
         onSelect={(value) => { setStatus(value); setPage(1); }} />
       <QueryState pending={list.isPending} error={list.error} retry={() => { void list.refetch(); }}>
-        {list.data?.items.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
-        {list.data?.items.map((item) => <Card key={item.id}>
-          <Copy>{item.customerName} · {item.eventType}</Copy>
-          <Copy>{item.eventDate} · {t(inquiryLabels[item.status])}</Copy>
-          <Button label={t('inquiry')} action={() => navigation.navigate('Inquiry', { id: item.id })} secondary />
+        {list.data?.items.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
+        {list.data?.items.map((item) => <Card key={item.id} variant="row">
+          <SectionTitle>{item.customerName}</SectionTitle>
+          <Copy>{item.eventType} · {item.eventDate}</Copy>
+          <Pill label={t(inquiryLabels[item.status])} tone={inquiryTones[item.status]} />
+          <Button label={t('inquiry')} action={() => navigation.navigate('Inquiry', { id: item.id })} quiet />
         </Card>)}
         {page > 1 && <Button label={t('back')} action={() => setPage(page - 1)} secondary />}
         {list.data && list.data.total > page * 15 && <Button label={t('continue')} action={() => setPage(page + 1)} secondary />}
@@ -86,11 +87,14 @@ function NewInquiry({ onCancel, onCustomer, created, initial }: {
   }
 
   return <Card>
+    <SectionTitle>{t(initial ? 'edit' : 'createInquiry')}</SectionTitle>
+    {!initial && <SectionTitle>{t('customerDetails')}</SectionTitle>}
     {!initial && <Field label={t('search')} value={search} onChangeText={setSearch} />}
     {!initial && <QueryState pending={customers.isPending} error={customers.error} retry={() => { void customers.refetch(); }}>
       <Choice label={t('chooseCustomer')} selected={customerId} options={toChoices(customers.data?.items)} onSelect={setCustomer} />
       {customers.data?.items.length === 0 && <Button label={t('customerList')} action={onCustomer} secondary />}
     </QueryState>}
+    <SectionTitle>{t('eventDetails')}</SectionTitle>
     {(['eventDate', 'eventType', 'guestCount', 'timeSlot', 'venue', 'notes'] as const).map((key) =>
       <Field key={key} label={t(key === 'notes' ? 'note' : key)} value={form[key]}
         onChangeText={(value) => setForm({ ...form, [key]: value })} keyboardType={key === 'guestCount' ? 'number-pad' : 'default'} />)}
@@ -134,9 +138,11 @@ export function InquiryScreen({ navigation, route }: NativeStackScreenProps<Rout
   return <Screen><Heading>{t('inquiry')}</Heading>
     <QueryState pending={inquiry.isPending} error={inquiry.error} retry={() => { void inquiry.refetch(); }}>
       {inquiry.data && <Card>
-        <Copy>{inquiry.data.customerName} · {inquiry.data.eventType}</Copy>
-        <Copy>{inquiry.data.eventDate} · {inquiry.data.guestCount}</Copy>
-        <Copy>{t(inquiryLabels[inquiry.data.status])} · {t(sources[inquiry.data.source])}</Copy>
+        <Pill label={t(inquiryLabels[inquiry.data.status])} tone={inquiryTones[inquiry.data.status]} />
+        <SectionTitle>{inquiry.data.customerName}</SectionTitle>
+        <Copy>{inquiry.data.eventType} · {inquiry.data.eventDate}</Copy>
+        <Copy>{t('guestCount')} · {inquiry.data.guestCount}</Copy>
+        <Copy>{t('source')} · {t(sources[inquiry.data.source])}</Copy>
         {inquiry.data.venue && <Copy>{inquiry.data.venue}</Copy>}
         {inquiry.data.notes && <Copy>{inquiry.data.notes}</Copy>}
         {open && <Button label={t('edit')} disabled={running} secondary action={() => setEditing(true)} />}
@@ -150,9 +156,10 @@ export function InquiryScreen({ navigation, route }: NativeStackScreenProps<Rout
       onCustomer={() => navigation.navigate('Customers')} created={() => setEditing(false)} />}
     <Heading>{t('quotes')}</Heading>
     <QueryState pending={quotes.isPending} error={quotes.error} retry={() => { void quotes.refetch(); }}>
-      {quotes.data?.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
-      {quotes.data?.map((quote) => <Card key={quote.id}>
-        <Copy>{t('quoteVersion', { version: quote.version })} · {money(quote.totalPaise)}</Copy>
+      {quotes.data?.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
+      {quotes.data?.map((quote) => <Card key={quote.id} variant="row">
+        <SectionTitle>{t('quoteVersion', { version: quote.version })}</SectionTitle>
+        <Amount>{money(quote.totalPaise)}</Amount>
         {quote.snapshot.lines.map((line, index) => <Copy key={`${line.label}-${index}`}>{line.label} × {line.quantity} · {money(line.linePaise)}</Copy>)}
         <Button label={t('sharing')} secondary disabled={running} action={() => {
           void act(async () => {
@@ -208,6 +215,7 @@ function QuoteEditor({ path, inquiry, close }: { path: string; inquiry: Inquiry;
   }
 
   return <Card>
+    <SectionTitle>{t('newQuote')}</SectionTitle>
     <Choice label={t('choosePackage')} selected={packageId} onSelect={setPackage}
       options={[{ value: '', label: t('noPackage') }, ...toChoices(packages.data?.items)]} />
     {(['guestCount', 'price', 'charge', 'discount', 'tax', 'validUntil', 'terms'] as const)
@@ -247,7 +255,8 @@ function Confirmation({ path, quote, close, completed }: { path: string; quote: 
     });
   }
 
-  return <Card>
+  return <Card variant="accent">
+    <SectionTitle>{t('confirmBooking')}</SectionTitle>
     {quote ? <Copy>{t('quoteVersion', { version: quote.version })} · {money(quote.totalPaise)}</Copy>
       : <Field label={t('bookingTotal')} value={total} onChangeText={setTotal} keyboardType="decimal-pad" />}
     <Field label={t('advanceAmount')} value={advance} onChangeText={setAdvance} keyboardType="decimal-pad" />

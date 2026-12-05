@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -e
+
+trap 'kill 0' EXIT
+
+pnpm --filter @caterly/api dev &
+pnpm --filter @caterly/portal dev &
+pnpm --filter @caterly/admin dev &
+pnpm --filter @caterly/mobile start &
+
+# Wait briefly for API & Metro to initialize, then launch iOS simulator
+sleep 4
+pnpm --filter @caterly/mobile ios
+
+wait

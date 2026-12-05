@@ -8,7 +8,7 @@ import { api } from '../api';
 import { useSession, type Membership } from '../auth/session';
 import { languages } from '../locale';
 import { requestKey } from '../request-key';
-import { Button, Card, Copy, Field, Heading, Problem, Screen, Spinner } from '../ui';
+import { BrandHeader, Button, Card, Copy, Field, Heading, Pill, Problem, Screen, SectionTitle, Spinner } from '../ui';
 
 export type Routes = {
   Login: undefined; Setup: undefined; Register: undefined; Join: undefined; Businesses: undefined;
@@ -19,11 +19,11 @@ export type Routes = {
 };
 
 export function LanguageSelection({ pick }: { pick: (language: SupportedLanguage) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return <Card>
-    <Copy>{t('chooseLanguage')}</Copy>
+    <SectionTitle>{t('chooseLanguage')}</SectionTitle>
     {Object.entries(languages).map(([code, label]) =>
-      <Button key={code} label={label} action={() => pick(code as SupportedLanguage)} secondary />)}
+      <Button key={code} label={label} action={() => pick(code as SupportedLanguage)} secondary={i18n.language !== code} selected={i18n.language === code} />)}
   </Card>;
 }
 
@@ -73,13 +73,14 @@ export function LoginScreen() {
   }
 
   if (!session.hasLanguage) return <Screen>
+    <BrandHeader title="Caterly" />
     <LanguageSelection pick={(language) => { void act(() => session.setLanguage(language)); }} />
     <Problem error={error} />
   </Screen>;
 
   const seconds = challenge ? Math.max(0, Math.ceil((challenge.resendAt - now) / 1000)) : 0;
   return <Screen>
-    <Heading>{t(challenge ? 'verifyTitle' : 'hello')}</Heading>
+    <BrandHeader title={t(challenge ? 'verifyTitle' : 'hello')} subtitle={challenge ? undefined : t('intro')} />
     {challenge ? <>
       <Copy>{phone}</Copy>
       <Field label={t('otp')} value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} />
@@ -87,7 +88,6 @@ export function LoginScreen() {
       <Button label={seconds ? t('resendWait', { seconds }) : t('resent')} action={requestCode} disabled={running || seconds > 0} secondary />
       <Button label={t('changeNumber')} action={() => { setChallenge(undefined); setError(null); }} disabled={running} secondary />
     </> : <>
-      <Copy>{t('intro')}</Copy>
       <Field label={t('phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" autoComplete="tel" />
       <Button label={t('sendCode')} action={requestCode} disabled={running || !phone.trim()} />
     </>}
@@ -134,12 +134,14 @@ export function RegisterScreen() {
 
   return <Screen>
     <Heading>{t('register')}</Heading>
+    <Card>
     {Object.entries({ businessName: 'businessName', ownerFullName: 'fullName', city: 'city', state: 'state', contactPhone: 'contactPhone' })
       .map(([name, label]) => {
         const key = name as keyof typeof form;
         return <Field key={name} label={t(label)} value={form[key]} onChangeText={(text) => setForm((current) => ({ ...current, [key]: text }))}
           keyboardType={name === 'contactPhone' ? 'phone-pad' : 'default'} placeholder={name === 'state' ? 'Maharashtra' : undefined} />;
       })}
+    </Card>
     <Button label={t('continue')} action={register} disabled={running || !form.businessName.trim() || !form.ownerFullName.trim() || !form.city.trim()} />
     {running && <Spinner />}
     <Problem error={error} />
@@ -153,8 +155,8 @@ export function JoinScreen() {
   const [token, setToken] = useState('');
   return <Screen>
     <Heading>{t('join')}</Heading>
-    <Copy>{t('joinHelp')}</Copy>
-    <Field label={t('inviteCode')} value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} />
+    <Card><Copy>{t('joinHelp')}</Copy>
+    <Field label={t('inviteCode')} value={token} onChangeText={setToken} autoCapitalize="none" autoCorrect={false} /></Card>
     <Button label={t('accept')} disabled={running || token.trim().length !== 43}
       action={() => { void act(() => session.accept(token.trim())); }} />
     {running && <Spinner />}
@@ -173,8 +175,10 @@ export function BusinessesScreen({ navigation }: NativeStackScreenProps<Routes, 
     <Problem error={memberships.error ?? error} />
     {memberships.isError && <Button label={t('retry')} action={() => { void memberships.refetch(); }} />}
     {memberships.data?.map(({ tenantId, tenantName }) =>
-      <Button key={tenantId} label={tenantName} disabled={running || session.profile?.activeTenant?.id === tenantId}
-        action={() => { void act(async () => { await session.switchBusiness(tenantId); navigation.popToTop(); }); }} />)}
+      session.profile?.activeTenant?.id === tenantId
+        ? <Card key={tenantId} variant="row"><Copy>{tenantName}</Copy><Pill label={t('currentBusiness')} /></Card>
+        : <Button key={tenantId} label={tenantName} secondary disabled={running}
+          action={() => { void act(async () => { await session.switchBusiness(tenantId); navigation.popToTop(); }); }} />)}
     <Button label={t('register')} action={() => navigation.navigate('Register')} secondary />
     <Button label={t('join')} action={() => navigation.navigate('Join')} secondary />
   </Screen>;

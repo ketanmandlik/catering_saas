@@ -1,6 +1,9 @@
-import { useState, type PropsWithChildren } from 'react';
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
+  Animated,
+  Easing,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,7 +14,7 @@ import {
   View,
 } from 'react-native';
 import type { TextInputProps } from 'react-native';
-import { colors, radii, spacing } from '@caterly/ui-tokens';
+import { colors, motion, nativeType, radii, spacing, touchTargets } from '@caterly/ui-tokens';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError } from './api';
 import { useTranslation } from 'react-i18next';
@@ -65,6 +68,15 @@ export function Heading({ children }: PropsWithChildren) {
   );
 }
 
+export function BrandHeader({ title, subtitle, children }: PropsWithChildren<{ title: string; subtitle?: string }>) {
+  return <View style={styles.masthead}>
+    <View pointerEvents="none" style={styles.arch} />
+    <Text accessibilityRole="header" style={styles.brandTitle}>{title}</Text>
+    {subtitle && <Text style={styles.brandCopy}>{subtitle}</Text>}
+    {children}
+  </View>;
+}
+
 export function SectionTitle({ children }: PropsWithChildren) {
   return (
     <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -77,30 +89,70 @@ export function Copy({ children }: PropsWithChildren) {
   return <Text style={styles.copy}>{children}</Text>;
 }
 
-export function Card({ children }: PropsWithChildren) {
-  return <View style={styles.card}>{children}</View>;
+export function Card({ children, variant = 'panel' }: PropsWithChildren<{ variant?: 'panel' | 'row' | 'accent' }>) {
+  return <View style={[styles.card, variant === 'row' && styles.record, variant === 'accent' && styles.accent]}>{children}</View>;
 }
 
-export function Pill({ label, tone = 'brand' }: { label: string; tone?: 'brand' | 'neutral' | 'warning' }) {
-  return (
-    <View
-      style={[
-        styles.pill,
-        tone === 'neutral' && styles.pillNeutral,
-        tone === 'warning' && styles.pillWarning,
-      ]}
-    >
-      <Text
-        style={[
-          styles.pillText,
-          tone === 'neutral' && styles.pillTextNeutral,
-          tone === 'warning' && styles.pillTextWarning,
-        ]}
-      >
-        {label}
-      </Text>
-    </View>
-  );
+export function EmptyState({ children }: PropsWithChildren) {
+  return <View style={styles.empty}><Copy>{children}</Copy></View>;
+}
+
+export function Amount({ children, prominent = false }: PropsWithChildren<{ prominent?: boolean }>) {
+  return <Text style={[styles.amount, prominent && styles.amountProminent]}>{children}</Text>;
+}
+
+export function useReduceMotion() {
+  const [reduce, setReduce] = useState(true);
+  useEffect(() => {
+    let active = true;
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
+      if (active) setReduce(value);
+    }).catch(() => {});
+    return () => { active = false; subscription.remove(); };
+  }, []);
+  return reduce;
+}
+
+export function Entrance({ children }: PropsWithChildren) {
+  const reduce = useReduceMotion();
+  const offset = useRef(new Animated.Value(0)).current;
+  const played = useRef(false);
+  useEffect(() => {
+    if (reduce) {
+      offset.stopAnimation();
+      offset.setValue(0);
+      return;
+    }
+    if (played.current) return;
+    played.current = true;
+    offset.setValue(9);
+    const effect = Animated.timing(offset, {
+      toValue: 0,
+      duration: motion.enter,
+      easing: Easing.bezier(0.2, 0.75, 0.25, 1),
+      useNativeDriver: true,
+    });
+    effect.start();
+    return () => effect.stop();
+  }, [offset, reduce]);
+  return <Animated.View style={{ transform: [{ translateY: offset }] }}>{children}</Animated.View>;
+}
+
+const pillColors = {
+  brand: [colors.primaryLight, colors.primary],
+  neutral: [colors.surfaceSubtle, colors.textSecondary],
+  warning: [colors.warningLight, colors.warning],
+  success: [colors.successLight, colors.success],
+  info: [colors.infoLight, colors.info],
+  danger: [colors.errorLight, colors.error],
+} as const;
+
+export function Pill({ label, tone = 'brand' }: { label: string; tone?: keyof typeof pillColors }) {
+  const [backgroundColor, color] = pillColors[tone];
+  return <View style={[styles.pill, { backgroundColor }]}><View style={[styles.dot, { backgroundColor: color }]} />
+    <Text style={[styles.pillText, { color }]}>{label}</Text>
+  </View>;
 }
 
 export function Button({
@@ -108,31 +160,36 @@ export function Button({
   action,
   secondary = false,
   disabled = false,
+  selected,
+  quiet = false,
 }: {
   label: string;
   action: () => void;
   secondary?: boolean;
   disabled?: boolean;
+  selected?: boolean;
+  quiet?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, selected }}
       style={({ pressed }) => [
         styles.button,
         secondary && styles.secondary,
-        pressed && !disabled && (secondary ? styles.secondaryPressed : styles.primaryPressed),
+        quiet && styles.quiet,
+        pressed && !disabled && (quiet ? styles.quietPressed : secondary ? styles.secondaryPressed : styles.primaryPressed),
         disabled && styles.disabled,
       ]}
       onPress={action}
       disabled={disabled}
     >
-      <Text style={[styles.buttonText, secondary && styles.secondaryText]}>{label}</Text>
+      <Text style={[styles.buttonText, (secondary || quiet) && styles.secondaryText]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function Field({ label, ...input }: TextInputProps & { label: string }) {
+export function Field({ label, style, onFocus, onBlur, ...input }: TextInputProps & { label: string }) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
@@ -140,14 +197,14 @@ export function Field({ label, ...input }: TextInputProps & { label: string }) {
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.textTertiary}
-        style={[styles.input, focused && styles.inputFocused, input.multiline && styles.inputMultiline]}
+        style={[styles.input, input.editable === false && styles.inputReadOnly, focused && styles.inputFocused, input.multiline && styles.inputMultiline, style]}
         onFocus={(e) => {
           setFocused(true);
-          input.onFocus?.(e);
+          onFocus?.(e);
         }}
         onBlur={(e) => {
           setFocused(false);
-          input.onBlur?.(e);
+          onBlur?.(e);
         }}
         {...input}
       />
@@ -162,6 +219,16 @@ export function Problem({ error }: { error: unknown }) {
   return (
     <View accessibilityRole="alert" style={styles.problemBanner}>
       <Text style={styles.problem}>{t(key ?? 'defaultError')}</Text>
+    </View>
+  );
+}
+
+export function RecordSkeleton() {
+  const { t } = useTranslation();
+  return (
+    <View accessible accessibilityLabel={t('loading')} accessibilityState={{ busy: true }} style={styles.card}>
+      <View style={[styles.skeleton, styles.skeletonTitle]} />
+      <View style={styles.skeleton} />
     </View>
   );
 }
@@ -184,39 +251,32 @@ const styles = StyleSheet.create({
     maxWidth: 580,
     alignSelf: 'center',
   },
-  heading: { color: colors.textPrimary, fontSize: 24, lineHeight: 36, fontWeight: '700' },
-  sectionTitle: {
-    color: colors.textSecondary,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    marginTop: spacing.xs,
-  },
-  copy: { color: colors.textSecondary, fontSize: 15, lineHeight: 24 },
+  masthead: { overflow: 'hidden', backgroundColor: colors.primaryHover, padding: spacing.xl, gap: spacing.sm, borderBottomWidth: 3, borderBottomColor: colors.antiqueGold, borderTopRightRadius: 32 },
+  arch: { position: 'absolute', top: -54, right: -44, width: 180, height: 220, borderRadius: 90, borderWidth: 1, borderColor: '#81535A' },
+  brandTitle: { fontSize: 30, lineHeight: 40, fontWeight: '700', color: colors.ivory },
+  brandCopy: { ...nativeType.body, color: colors.ivory },
+  heading: { color: colors.primaryHover, ...nativeType.title, fontSize: 28, lineHeight: 38, fontWeight: '700' },
+  sectionTitle: { color: colors.primaryHover, ...nativeType.section, fontWeight: '600', marginTop: spacing.sm },
+  copy: { color: colors.textSecondary, ...nativeType.body },
   card: {
     padding: spacing.base,
-    gap: spacing.sm,
+    gap: spacing.md,
     backgroundColor: colors.surface,
     borderRadius: radii.card,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  pill: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.primaryLight,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radii.full,
-  },
-  pillNeutral: { backgroundColor: colors.surfaceSubtle },
-  pillWarning: { backgroundColor: colors.errorLight },
-  pillText: { color: colors.primary, fontSize: 12, lineHeight: 18, fontWeight: '700' },
-  pillTextNeutral: { color: colors.textSecondary },
-  pillTextWarning: { color: colors.error },
+  record: { paddingHorizontal: spacing.base, borderLeftWidth: 3, borderLeftColor: colors.antiqueGold, borderRadius: radii.sm },
+  accent: { backgroundColor: colors.ivory, borderWidth: 0, borderLeftWidth: 3, borderLeftColor: colors.primary },
+  empty: { borderStyle: 'dashed', padding: spacing.lg, borderWidth: 1, borderColor: colors.border, borderRadius: radii.md, backgroundColor: colors.surfaceSubtle },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, alignSelf: 'flex-start', paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radii.sm },
+  pillText: { flexShrink: 1, ...nativeType.caption, fontWeight: '600' },
+  amount: { color: colors.textPrimary, ...nativeType.body, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  amountProminent: { color: colors.primary, fontSize: 28, lineHeight: 37 },
   button: {
-    minHeight: 48,
+    minHeight: touchTargets.comfortable,
+    maxWidth: '100%',
     borderRadius: radii.button,
     backgroundColor: colors.primary,
     borderWidth: 1,
@@ -225,34 +285,39 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.base,
   },
-  primaryPressed: { backgroundColor: colors.primaryHover, borderColor: colors.primaryHover },
+  primaryPressed: { transform: [{scale: 0.986}], backgroundColor: colors.primaryHover, borderColor: colors.primaryHover },
   buttonText: { textAlign: 'center', color: colors.textInverse, fontSize: 15, lineHeight: 24, fontWeight: '600' },
-  secondary: { backgroundColor: colors.surface, borderColor: colors.border },
+  secondary: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+  quiet: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: spacing.sm },
+  quietPressed: { backgroundColor: colors.primaryLight },
   secondaryPressed: { backgroundColor: colors.surfaceSubtle, borderColor: colors.mutedWine },
   secondaryText: { color: colors.primary },
   disabled: { opacity: 0.55 },
   field: { gap: spacing.xs },
   label: { fontSize: 14, lineHeight: 22, color: colors.textPrimary, fontWeight: '600' },
   input: {
-    minHeight: 48,
+    minHeight: touchTargets.comfortable,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     color: colors.textPrimary,
-    borderColor: colors.border,
-    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radii.button,
     fontSize: 16,
     backgroundColor: colors.surface,
   },
-  inputFocused: { borderColor: colors.primary, borderWidth: 1.5 },
+  inputFocused: { borderColor: colors.primary, borderWidth: 2 },
+  inputReadOnly: { backgroundColor: colors.surfaceSubtle },
   inputMultiline: { minHeight: 88, textAlignVertical: 'top' },
   problemBanner: {
     backgroundColor: colors.errorLight,
-    borderColor: '#FCA5A5',
+    borderColor: colors.error,
     borderWidth: 1,
     borderRadius: radii.md,
     padding: spacing.md,
   },
   problem: { color: colors.error, fontSize: 14, lineHeight: 22, fontWeight: '500' },
+  skeleton: { height: 12, borderRadius: radii.sm, backgroundColor: colors.border, width: '70%' },
+  skeletonTitle: { height: 18, width: '42%' },
   spinner: { marginVertical: spacing.lg },
 });

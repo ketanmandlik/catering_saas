@@ -1,13 +1,13 @@
 import { PhoneSchema, UserRole } from '@caterly/contracts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
-import { colors, radii, spacing } from '@caterly/ui-tokens';
+import { colors, spacing } from '@caterly/ui-tokens';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../auth/session';
 import { formatIstDate, formatNumber } from '../formatters';
-import { Button, Card, Copy, Field, Heading, Pill, Problem, Screen, SectionTitle, Spinner } from '../ui';
+import { BrandHeader, Button, Card, Copy, Entrance, Field, Heading, Pill, Problem, Screen, SectionTitle, Spinner } from '../ui';
 import { LanguageSelection, useAction, type Routes } from './auth';
 
 interface Access {
@@ -36,8 +36,10 @@ function MetricTile({
   label,
   language,
   onPress,
+  wide,
 }: {
   value: number;
+  wide: boolean;
   label: string;
   language: string;
   onPress: () => void;
@@ -46,7 +48,7 @@ function MetricTile({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.metricTile, pressed && styles.tilePressed]}
+      style={({ pressed }) => [styles.metricTile, wide && styles.metricWide, pressed && styles.tilePressed]}
     >
       <Text style={styles.metricValue}>{formatNumber(value, language)}</Text>
       <Text style={styles.metricLabel}>{label}</Text>
@@ -66,6 +68,7 @@ function ActionTile({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       onPress={onPress}
       style={({ pressed }) => [
         styles.actionTile,
@@ -83,6 +86,8 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'
   const { t, i18n } = useTranslation();
   const session = useSession();
   const tenant = session.profile?.activeTenant;
+  const { width, fontScale } = useWindowDimensions();
+  const wideMetrics = width < 355 || fontScale > 1.25;
   const access = useQuery({
     enabled: Boolean(tenant),
     queryKey: ['entitlements', tenant?.id],
@@ -104,14 +109,8 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'
 
   return (
     <Screen>
-      <Card>
-        <View style={styles.headerRow}>
-          <View style={styles.headerText}>
-            <Heading>{tenant.name}</Heading>
-            <Copy>{session.profile?.user.fullName || session.profile?.user.phone}</Copy>
-          </View>
-          <Pill label={t(roleLabel[tenant.role])} />
-        </View>
+      <Entrance><BrandHeader title={tenant.name} subtitle={session.profile?.user.fullName || session.profile?.user.phone}>
+        <Pill label={t(roleLabel[tenant.role])} />
         {access.isPending && <Spinner />}
         {access.isError && (
           <>
@@ -125,12 +124,12 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'
               <>
                 <Pill label={t(planTitle)} tone="neutral" />
                 {trial && trialEnd && (
-                  <Copy>{t('endsOn', { date: formatIstDate(trialEnd, i18n.language) })}</Copy>
+                  <Text style={styles.mastheadCopy}>{t('endsOn', { date: formatIstDate(trialEnd, i18n.language) })}</Text>
                 )}
               </>
             ) : (
               <Pill
-                tone="warning"
+                tone={access.data.code === 'TENANT_SUSPENDED' || access.data.code === 'FORCE_DISABLED' ? 'danger' : 'warning'}
                 label={t(
                   access.data.code === 'TENANT_SUSPENDED'
                     ? 'accessSuspended'
@@ -142,45 +141,52 @@ export function HomeScreen({ navigation }: NativeStackScreenProps<Routes, 'Home'
             )}
           </View>
         )}
-      </Card>
+      </BrandHeader></Entrance>
 
       {showOperations && (
         <>
+          <View style={styles.primaryActions}>
+            <Button label={t('inquiries')} action={() => navigation.navigate('Inquiries')} />
+            <Button label={t('calendar')} secondary action={() => navigation.navigate('Calendar')} />
+          </View>
           {reminders.data && (
             <>
               <SectionTitle>{t('reminders')}</SectionTitle>
-              <View style={styles.grid}>
+              <Entrance><View style={styles.grid}>
                 <MetricTile
                   value={reminders.data.newInquiries}
                   label={t('newInquiriesCount')}
+                  wide={wideMetrics}
                   language={i18n.language}
                   onPress={() => navigation.navigate('Inquiries')}
                 />
                 <MetricTile
                   value={reminders.data.quoteFollowUps}
                   label={t('quoteFollowUps')}
+                  wide={wideMetrics}
                   language={i18n.language}
                   onPress={() => navigation.navigate('Inquiries')}
                 />
                 <MetricTile
                   value={reminders.data.upcomingEvents}
                   label={t('upcomingEvents')}
+                  wide={wideMetrics}
                   language={i18n.language}
                   onPress={() => navigation.navigate('Calendar')}
                 />
                 <MetricTile
                   value={reminders.data.balancesDue}
                   label={t('balancesDue')}
+                  wide={wideMetrics}
                   language={i18n.language}
                   onPress={() => navigation.navigate('Calendar')}
                 />
-              </View>
+              </View></Entrance>
             </>
           )}
 
+          <SectionTitle>{t('workspace')}</SectionTitle>
           <View style={styles.actionList}>
-            <ActionTile title={t('inquiries')} accent onPress={() => navigation.navigate('Inquiries')} />
-            <ActionTile title={t('calendar')} accent onPress={() => navigation.navigate('Calendar')} />
             <ActionTile title={t('customerList')} onPress={() => navigation.navigate('Customers')} />
             <ActionTile title={t('menu')} onPress={() => navigation.navigate('Menu')} />
             <ActionTile title={t('businessProfile')} onPress={() => navigation.navigate('BusinessProfile')} />
@@ -209,7 +215,6 @@ export function SettingsScreen({ navigation }: NativeStackScreenProps<Routes, 'S
   const [pendingLanguage, setPendingLanguage] = useState(false);
   return (
     <Screen>
-      <Heading>{t('more')}</Heading>
       <LanguageSelection
         pick={(language) => {
           void act(async () => {
@@ -284,7 +289,7 @@ export function TeamScreen() {
       )}
       {team.data?.length === 0 && <Copy>{t('emptyTeam')}</Copy>}
       {team.data?.map((member) => (
-        <Card key={member.userId}>
+        <Card key={member.userId} variant="row">
           <View style={styles.headerRow}>
             <Copy>{member.fullName || member.phone}</Copy>
             <Pill label={t(roleLabel[member.role])} />
@@ -292,7 +297,7 @@ export function TeamScreen() {
         </Card>
       ))}
       <Card>
-        <Copy>{t('invite')}</Copy>
+        <SectionTitle>{t('invite')}</SectionTitle>
         <Field
           label={t('invitePhone')}
           value={phone}
@@ -307,7 +312,7 @@ export function TeamScreen() {
           ? [UserRole.STAFF, UserRole.MANAGER, UserRole.ADMIN, UserRole.OWNER]
           : [UserRole.STAFF, UserRole.MANAGER]
         ).map((item) => (
-          <Button key={item} label={t(roleLabel[item])} action={() => setRole(item)} secondary={item !== role} />
+          <Button key={item} label={t(roleLabel[item])} action={() => setRole(item)} secondary={item !== role} selected={item === role} />
         ))}
         <Button label={t('invite')} action={sendInvitation} disabled={running || !phone.trim()} />
         {invited && <Copy>{t('invitationSent')}</Copy>}
@@ -318,28 +323,31 @@ export function TeamScreen() {
 }
 
 const styles = StyleSheet.create({
+  mastheadCopy: { fontSize: 15, lineHeight: 23, color: colors.ivory },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: spacing.sm },
   headerText: { flex: 1, gap: spacing.xxs },
-  planRow: { gap: spacing.xs, paddingTop: spacing.xs, borderTopWidth: 1, borderTopColor: colors.border },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  planRow: { gap: spacing.xs, paddingTop: spacing.xs, borderTopWidth: 1, borderTopColor: '#81535A' },
+  grid: { backgroundColor: colors.surface, borderTopWidth: 2, borderTopColor: colors.antiqueGold, flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   metricTile: {
-    width: '48.5%',
-    minHeight: 88,
+    flexBasis: '46%',
+    flexGrow: 1,
+    minHeight: 86,
     backgroundColor: colors.surface,
-    borderRadius: radii.card,
-    borderWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     padding: spacing.md,
     justifyContent: 'space-between',
   },
-  metricValue: { fontSize: 24, lineHeight: 32, fontWeight: '700', color: colors.primary },
+  metricWide: { flexBasis: '100%' },
+  primaryActions: { gap: spacing.sm },
+  metricValue: { fontVariant: ['tabular-nums'], fontSize: 24, lineHeight: 32, fontWeight: '700', color: colors.primary },
   metricLabel: { fontSize: 13, lineHeight: 20, fontWeight: '500', color: colors.textSecondary },
-  actionList: { gap: spacing.sm },
+  actionList: { backgroundColor: colors.surface },
   actionTile: {
     minHeight: 52,
     backgroundColor: colors.surface,
-    borderRadius: radii.button,
-    borderWidth: 1,
+    borderRadius: 0,
+    borderBottomWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.base,
     paddingVertical: spacing.md,

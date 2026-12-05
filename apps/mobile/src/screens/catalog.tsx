@@ -7,7 +7,7 @@ import { launchImageLibrary } from 'react-native-image-picker';
 import NativeShare from 'react-native-share';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../auth/session';
-import { Button, Card, Copy, Field, Heading, Problem, Screen } from '../ui';
+import { Amount, Button, Card, Copy, EmptyState, Field, Heading, Problem, Screen, SectionTitle } from '../ui';
 import { useAction, type Routes } from './auth';
 import { Choice, QueryState, Tick, paise, toChoices, useMoney, useScopedQuery } from './operations-ui';
 import type { Listed, RecordSummary } from './operations-ui';
@@ -59,8 +59,8 @@ function BusinessMedia() {
   return <Card>
     <Heading>{t('photos')}</Heading>
     <QueryState pending={list.isPending} error={list.error} retry={() => { void list.refetch(); }}>
-      {list.data?.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
-      {list.data?.map(({ id, kind }, index) => <Card key={id}>
+      {list.data?.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
+      {list.data?.map(({ id, kind }, index) => <Card key={id} variant="row">
         <Copy>{kind === 'LOGO' ? t('logo') : t('photoNumber', { number: index + 1 })}</Copy>
         {edit && <Button label={t('removePhoto')} secondary disabled={running} action={() => Alert.alert(t('removePhoto'), undefined, [
           { text: t('cancel'), style: 'cancel' },
@@ -98,6 +98,7 @@ function BusinessEditor({ initial, update }: { initial: Profile; update: () => v
   }
 
   return <>
+    <Card><SectionTitle>{t('businessName')}</SectionTitle>
     {profileFields.map(([key, label]) => <Field key={key} label={t(label)} value={form[key] ?? ''}
       onChangeText={(text) => setForm((previous) => ({ ...previous, [key]: text }))} editable={edit}
       keyboardType={key === 'contactPhone' || key === 'whatsapp' ? 'phone-pad' : 'default'} multiline={key === 'description'} />)}
@@ -106,7 +107,9 @@ function BusinessEditor({ initial, update }: { initial: Profile; update: () => v
       <Tick label={t('showPrices')} value={form.showPrices} onChange={(showPrices) => setForm({ ...form, showPrices })} />
       <Button label={t('save')} action={save} disabled={running} />
     </>}
-    {initial.published && <Card>
+    </Card>
+    {initial.published && <Card variant="accent">
+      <SectionTitle>{t('publicBookingPage')}</SectionTitle>
       <Copy>{initial.publicUrl}</Copy>
       <Button label={t('copyLink')} secondary action={() => { Clipboard.setString(initial.publicUrl); setNotice('linkCopied'); }} />
       <Button label={t('shareLink')} secondary action={() => {
@@ -163,12 +166,12 @@ function Catalog({ initial }: { initial: CatalogKind }) {
       <Field label={t('search')} value={search} onChangeText={setSearch} autoCorrect={false} />
       <Button label={t('add')} action={() => setEditing('new')} />
       <QueryState pending={lookup.isPending} error={lookup.error} retry={() => { void lookup.refetch(); }}>
-        {lookup.data?.items.length === 0 && <Copy>{t('emptyRecords')}</Copy>}
-        {lookup.data?.items.map((row) => <Card key={row.id}>
-          <Copy>{row.name}</Copy>
+        {lookup.data?.items.length === 0 && <EmptyState>{t('emptyRecords')}</EmptyState>}
+        {lookup.data?.items.map((row) => <Card key={row.id} variant="row">
+          <SectionTitle>{row.name}</SectionTitle>
           {row.phone && <Copy>{row.phone}</Copy>}
-          {row.pricePaise !== undefined && <Copy>{money(row.pricePaise)}</Copy>}
-          <Button label={t('edit')} secondary action={() => setEditing(row)} />
+          {row.pricePaise !== undefined && <Amount>{money(row.pricePaise)}</Amount>}
+          <Button label={t('edit')} quiet action={() => setEditing(row)} />
         </Card>)}
       </QueryState>
     </>}
@@ -216,6 +219,7 @@ function CatalogEditor({ kind, record, close }: { kind: CatalogKind; record: Cat
   }
 
   return <Card>
+    <SectionTitle>{t(record ? 'edit' : 'add')} · {t(titles[kind])}</SectionTitle>
     <Field label={t('name')} value={name} onChangeText={setName} />
     {(kind === 'customers' || kind === 'staff') && <Field label={t('phone')} value={phone} onChangeText={setPhone} keyboardType="phone-pad" />}
     {kind === 'customers' && <>
