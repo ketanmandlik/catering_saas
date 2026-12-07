@@ -53,7 +53,7 @@ export class CatalogController {
 
   @Post('business/media')
   async saveMedia(@CurrentPrincipal() principal: Principal, @Body() input: unknown) {
-    const dto = validate(z.object({ kind: z.enum(['LOGO', 'GALLERY']), base64: z.string().min(24).max(436908) }), input);
+    const dto = validate(z.object({ kind: z.enum(['LOGO', 'GALLERY']), base64: z.string().min(24) }), input);
     return success(await this.media.save(principal, tenant(principal), dto.kind, dto.base64));
   }
 

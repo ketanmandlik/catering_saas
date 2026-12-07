@@ -1,11 +1,20 @@
 import { randomUUID } from 'node:crypto';
+import { businessMediaByteLimits } from '@caterly/contracts';
 import type { INestApplication } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 
 export function configureHttp(app: INestApplication): void {
   app.setGlobalPrefix('api/v1');
-  (app as NestExpressApplication).useBodyParser('json', { limit: '460kb' });
+  const expressApp = app as NestExpressApplication;
+  // Allow for base64 expansion and the upload's JSON envelope.
+  expressApp.useBodyParser('json', {
+    limit: Math.ceil(businessMediaByteLimits.LOGO / 3) * 4 + 1024,
+    type: (request: Request) => request.method === 'POST'
+      && /^\/api\/v1\/business\/media\/?(?:\?|$)/i.test(request.url)
+      && Boolean(request.is('application/json')),
+  });
+  expressApp.useBodyParser('json', { limit: '460kb' });
 
   const proxyHops = process.env.HTTP_TRUST_PROXY_HOPS;
   if (proxyHops && /^\d{1,2}$/.test(proxyHops)) {

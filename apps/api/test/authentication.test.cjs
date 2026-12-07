@@ -3,6 +3,7 @@ require('reflect-metadata');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const { test } = require('node:test');
+const { crc32 } = require('node:zlib');
 const { NestFactory } = require('@nestjs/core');
 const { DataSource } = require('typeorm');
 const { AppModule } = require('../dist/app.module');
@@ -131,6 +132,46 @@ test('Catering workflow, tenant isolation, OTP, session rotation, and subscripti
   assert.equal(image.status, 200);
   assert.equal(image.headers.get('content-type'), 'image/png');
   assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'), base64);
+
+  function pngAtSize(bytes) {
+    const png = Buffer.from(base64, 'base64');
+    const text = Buffer.alloc(bytes - png.length - 12, 0x61);
+    text.write('Comment\0');
+    const chunk = Buffer.alloc(text.length + 12);
+    chunk.writeUInt32BE(text.length);
+    chunk.write('tEXt', 4);
+    text.copy(chunk, 8);
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+    return Buffer.concat([png.subarray(0, -12), chunk, png.subarray(-12)]);
+  }
+
+  const maxLogo = pngAtSize(4 * 1024 * 1024);
+  const replacement = await call('business/media', {
+    method: 'POST', status: 201, accessToken: ownerToken, body: { kind: 'LOGO', base64: maxLogo.toString('base64') },
+  });
+  const oversizedLogo = await call('business/media', {
+    method: 'POST', status: 422, accessToken: ownerToken,
+    body: { kind: 'LOGO', base64: pngAtSize(maxLogo.length + 1).toString('base64') },
+  });
+  assert.equal(oversizedLogo.error.code, 'LOGO_TOO_LARGE');
+  const gallerySize = 320 * 1024;
+  await call('business/media', {
+    method: 'POST', status: 201, accessToken: ownerToken,
+    body: { kind: 'GALLERY', base64: pngAtSize(gallerySize).toString('base64') },
+  });
+  const oversizedGallery = await call('business/media', {
+    method: 'POST', status: 422, accessToken: ownerToken,
+    body: { kind: 'GALLERY', base64: pngAtSize(gallerySize + 1).toString('base64') },
+  });
+  assert.equal(oversizedGallery.error.code, 'GALLERY_PHOTO_TOO_LARGE');
+  await call('business', { method: 'PUT', status: 413, accessToken: ownerToken, body: { description: 'a'.repeat(461 * 1024) } });
+  const updatedPage = await call(`public/caterers/${slug}`);
+  assert.equal(updatedPage.data.logoId, replacement.data.id);
+  const updatedImage = await fetch(`${base}/api/v1/public/caterers/${slug}/media/${replacement.data.id}`);
+  assert.equal(updatedImage.status, 200);
+  assert.deepEqual(Buffer.from(await updatedImage.arrayBuffer()), maxLogo);
+  await call(`public/caterers/${slug}/media/${logo.data.id}`, { status: 404 });
+
   assert.equal(page.data.packages[0].id, meal.data.id);
   assert.equal(page.data.packages[0].pricePaise, undefined);
   assert.equal(page.data.tenantId, undefined);

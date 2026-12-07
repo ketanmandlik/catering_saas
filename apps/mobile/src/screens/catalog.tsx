@@ -1,4 +1,5 @@
 import Clipboard from '@react-native-clipboard/clipboard';
+import { businessMediaByteLimits, type BusinessMediaKind } from '@caterly/contracts';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -40,17 +41,22 @@ function BusinessMedia() {
   const { t } = useTranslation();
   const { request, profile } = useSession();
   const { act, running, error, setError } = useAction();
-  const list = useScopedQuery<Array<{ id: string; kind: 'LOGO' | 'GALLERY' }>>('business/media');
+  const list = useScopedQuery<Array<{ id: string; kind: BusinessMediaKind }>>('business/media');
   const edit = ['OWNER', 'ADMIN'].includes(profile?.activeTenant?.role ?? '');
 
-  function choose(kind: 'LOGO' | 'GALLERY') {
+  function choose(kind: BusinessMediaKind) {
     void act(async () => {
       const photo = await launchImageLibrary({
         mediaType: 'photo', maxWidth: 800, maxHeight: 800, quality: 0.6, selectionLimit: 1, includeBase64: true,
       });
       if (photo.didCancel) return;
       const base64 = photo.assets?.[0]?.base64;
-      if (!base64 || base64.length > 436908) { setError('invalidImage'); return; }
+      if (!base64) { setError('invalidImage'); return; }
+      const padding = base64.endsWith('==') ? 2 : Number(base64.endsWith('='));
+      if (Math.floor(base64.length * 3 / 4) - padding > businessMediaByteLimits[kind]) {
+        setError(kind === 'LOGO' ? 'logoTooLarge' : 'galleryPhotoTooLarge');
+        return;
+      }
       await request('business/media', { method: 'POST', body: { kind, base64 } });
       await list.refetch();
     });

@@ -1,7 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 import NativeShare from 'react-native-share';
 import { useTranslation } from 'react-i18next';
 import { useSession } from '../auth/session';
@@ -164,7 +164,9 @@ export function InquiryScreen({ navigation, route }: NativeStackScreenProps<Rout
         <Button label={t('sharing')} secondary disabled={running} action={() => {
           void act(async () => {
             const pdf = await request<{ filename: string; dataUrl: string }>(`quotations/${quote.id}/pdf?format=base64`);
-            await NativeShare.open({ url: pdf.dataUrl, type: 'application/pdf', filename: pdf.filename.replace(/\.pdf$/, ''), failOnCancel: false });
+            // iOS uses the supplied name as-is. Android appends the MIME extension.
+            const filename = Platform.OS === 'ios' ? pdf.filename : pdf.filename.replace(/\.pdf$/i, '');
+            await NativeShare.open({ url: pdf.dataUrl, type: 'application/pdf', filename, failOnCancel: false });
           });
         }} />
         {open && <>

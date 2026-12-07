@@ -38,6 +38,8 @@ const errors: Record<string, string> = {
   PAGE_UNPUBLISHED: 'notPublished',
   STAFF_OVERLAP: 'staffConflict',
   INVALID_IMAGE: 'invalidImage',
+  LOGO_TOO_LARGE: 'logoTooLarge',
+  GALLERY_PHOTO_TOO_LARGE: 'galleryPhotoTooLarge',
   GALLERY_FULL: 'galleryFull',
 };
 
@@ -251,7 +253,7 @@ const styles = StyleSheet.create({
     maxWidth: 580,
     alignSelf: 'center',
   },
-  masthead: { overflow: 'hidden', backgroundColor: colors.primaryHover, padding: spacing.xl, gap: spacing.sm, borderBottomWidth: 3, borderBottomColor: colors.antiqueGold, borderTopRightRadius: 32 },
+  masthead: { overflow: 'hidden', backgroundColor: colors.primaryHover, padding: spacing.xl, gap: spacing.sm, borderBottomWidth: 3, borderBottomColor: colors.antiqueGold, borderTopRightRadius: 16, borderBottomRightRadius: 16, borderTopLeftRadius: 16, borderBottomLeftRadius: 16 },
   arch: { position: 'absolute', top: -54, right: -44, width: 180, height: 220, borderRadius: 90, borderWidth: 1, borderColor: '#81535A' },
   brandTitle: { fontSize: 30, lineHeight: 40, fontWeight: '700', color: colors.ivory },
   brandCopy: { ...nativeType.body, color: colors.ivory },

@@ -14,6 +14,7 @@ The pilot covers the caterer mobile app, public booking page, API, and Super Adm
 ### Backup and operational checks
 
 - Run a PostgreSQL backup prior to each staging migration and keep scheduled encrypted backups in the hosting environment. Normalize the data retention and deletion procedure with the pilot owner before collecting real customer inquiries.
+- Allow at least 6 MiB at the ingress for `POST /api/v1/business/media` so a 4 MB logo fits after base64 encoding.
 - Rehearse the restore into an isolated database. Use `pg_dump --format=custom` and restore using `pg_restore --no-owner --no-privileges --exit-on-error`. Verify migration history, tenant status, a quote total, a payment ledger balance, and published media. Keep the restore record, backup timestamp, and recovery time in the pilot log.
 - Route request logs and health checks to the chosen monitoring service. Alert on sustained API 5xx responses and readiness failures. Use the request ID for troubleshooting and keep OTP, contact details, and quote contents out of incident notes.
 - Pause onboarding during a release failure. Return to the previous compatible app and web artifacts, and restore the tested backup only when recovery requires it. Preserve the affected database for investigation and avoid retrying a migration until the failure is understood.

@@ -88,7 +88,9 @@ cd ../../..
 pnpm --filter @caterly/mobile ios
 ```
 
-The local development OTP comes from `OTP_DEV_CODE` in the root `.env`. The Android emulator uses `10.0.2.2` and the iOS simulator uses `localhost` by default. Export `MOBILE_API_URL` in the terminal that starts Metro or builds the release bundle to use another API. Release bundles require an HTTPS API URL.
+The local development OTP comes from `OTP_DEV_CODE` in the root `.env`. The Android emulator uses `10.0.2.2` and the iOS simulator uses `localhost` by default. On a physical iPhone, the debug app uses the Mac's private IPv4 address or `.local` name from its Metro connection. The iPhone and Mac need to share a trusted network. Start the development API with `HOST=0.0.0.0 pnpm --filter @caterly/api dev` on that network and confirm that `http://<Mac Wi-Fi IP>:4000/api/v1/health/ready` opens on the phone. Stop the LAN listener when the device session ends.
+
+For a different address or port, export `MOBILE_API_URL` in the terminal that starts Metro, then restart Metro and reload the app. Set the same variable when building a release bundle. Release bundles require an HTTPS API URL.
 
 Create the first platform administrator with `pnpm --filter @caterly/api admin:create` after injecting the `CATERLY_ADMIN_*` values from a secret store or local ignored `.env`. Remove the bootstrap password from the shell and environment file after provisioning.
 

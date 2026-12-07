@@ -17,6 +17,7 @@ import { PlatformAdmin1780000004000 } from './migrations/1780000004000-platform-
 import { CateringOperations1780000005000 } from './migrations/1780000005000-catering-operations';
 import { BusinessMedia1780000006000 } from './migrations/1780000006000-business-media';
 import { ChecklistTemplates1780000007000 } from './migrations/1780000007000-checklist-templates';
+import { BusinessLogoSize1780000008000 } from './migrations/1780000008000-business-logo-size';
 
 const environmentSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -65,7 +66,7 @@ export function databaseOptions(environment: NodeJS.ProcessEnv = process.env): P
     migrations: [
       IdentityAndTenants1780000000000, Authentication1780000001000, RegistrationRequests1780000002000,
       Subscriptions1780000003000, PlatformAdmin1780000004000, CateringOperations1780000005000,
-      BusinessMedia1780000006000, ChecklistTemplates1780000007000,
+      BusinessMedia1780000006000, ChecklistTemplates1780000007000, BusinessLogoSize1780000008000,
     ],
   };
 }

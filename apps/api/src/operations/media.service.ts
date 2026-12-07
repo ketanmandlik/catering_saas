@@ -1,4 +1,4 @@
-import { UserRole } from '@caterly/contracts';
+import { businessMediaByteLimits, UserRole, type BusinessMediaKind } from '@caterly/contracts';
 import { Injectable } from '@nestjs/common';
 import { DataSource, EntitySchema } from 'typeorm';
 import { ApiError } from '../api-errors';
@@ -10,7 +10,7 @@ import { missingResource, operators, tenantLock } from './catalog.service';
 interface Media {
   id: string;
   tenantId: string;
-  kind: 'LOGO' | 'GALLERY';
+  kind: BusinessMediaKind;
   mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
   bytes: Buffer;
   createdAt: Date;
@@ -59,9 +59,15 @@ export class BusinessMediaService {
 
   async save(principal: Principal, tenantId: string, kind: Media['kind'], encoded: string) {
     await this.tenants.requireTenant(principal, tenantId, [UserRole.OWNER, UserRole.ADMIN]);
+    const maxBytes = businessMediaByteLimits[kind];
+    const tooLarge = () => kind === 'LOGO'
+      ? new ApiError(422, 'LOGO_TOO_LARGE', 'Choose a logo up to 4 MB.')
+      : new ApiError(422, 'GALLERY_PHOTO_TOO_LARGE', 'Choose a gallery photo up to 320 KB.');
+    if (encoded.length > Math.ceil(maxBytes / 3) * 4) throw tooLarge();
     const bytes = Buffer.from(encoded, 'base64');
-    if (bytes.length < 16 || bytes.length > 327680 || bytes.toString('base64') !== encoded) {
-      throw new ApiError(422, 'INVALID_IMAGE', 'Choose a JPEG, PNG, or WebP image up to 320 KB.');
+    if (bytes.length > maxBytes) throw tooLarge();
+    if (bytes.length < 16 || bytes.toString('base64') !== encoded) {
+      throw new ApiError(422, 'INVALID_IMAGE', 'Choose a JPEG, PNG, or WebP image.');
     }
     const mimeType = mediaType(bytes);
     if (!mimeType) throw new ApiError(422, 'INVALID_IMAGE', 'Choose a supported image format.');
